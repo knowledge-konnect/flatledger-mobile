@@ -1,0 +1,86 @@
+import { router } from 'expo-router';
+import { PhoneIcon, PlusIcon } from 'phosphor-react-native';
+import { useState } from 'react';
+import { Linking, Pressable, SectionList, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { type Flat, getFlats } from '@/api/flats';
+import { Button } from '@/components/Button';
+import { IconButton } from '@/components/IconButton';
+import { Loading } from '@/components/Loading';
+import { matches, SearchBox } from '@/components/SearchBox';
+import { Text } from '@/components/Text';
+import { TopBar } from '@/components/TopBar';
+import { text } from '@/en';
+import { colors, space } from '@/theme';
+import { useLoad } from '@/useLoad';
+
+const words = text.flats;
+
+// 203 and 2A are on floor 2, G1 is on the ground floor. Anything else has no floor.
+function floorName(number: string) {
+  if (/^G\w+$/.test(number)) return words.groundFloor;
+  const floor = number.match(/^(\d+)\d\d$/)?.[1] ?? number.match(/^(\d+)[A-Z]$/)?.[1];
+  return floor ? words.floor(floor) : words.others;
+}
+
+function byFloor(flats: Flat[]) {
+  const titles = [...new Set(flats.map((flat) => floorName(flat.number)))];
+  return titles.map((title) => ({ title, data: flats.filter((flat) => floorName(flat.number) === title) }));
+}
+
+export default function Flats() {
+  const [search, setSearch] = useState('');
+  const { data: flats, failed, load } = useLoad(getFlats);
+  if (!flats || failed) return <Loading failed={failed} retry={load} />;
+  return (
+    <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+      <TopBar title={words.title(flats.length)}>
+        <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/flat/edit')} />
+      </TopBar>
+      <View style={styles.search}>
+        <SearchBox value={search} onChange={setSearch} />
+      </View>
+      <SectionList
+        sections={byFloor(flats.filter((flat) => matches(search, flat.number, flat.owner, flat.tenant)))}
+        keyExtractor={(flat) => flat.id}
+        keyboardShouldPersistTaps="handled"
+        stickySectionHeadersEnabled={false}
+        ListEmptyComponent={<Text style={styles.empty}>{search ? text.nothingFound : words.empty}</Text>}
+        renderSectionHeader={({ section }) => (
+          <Text size="small" color={colors.muted} style={styles.floor}>
+            {section.title}
+          </Text>
+        )}
+        renderItem={({ item: flat }) => (
+          <View style={styles.row}>
+            <Pressable accessibilityRole="button" onPress={() => router.push(`/flat/${flat.id}`)} style={styles.flat}>
+              <Text size="heading" style={{ minWidth: 56 }}>
+                {flat.number}
+              </Text>
+              <View style={{ flex: 1 }}>
+                <Text size={flat.owner ? 'strong' : 'body'} color={flat.owner ? colors.text : colors.green}>
+                  {flat.owner || words.addName}
+                </Text>
+                {flat.tenant !== '' && (
+                  <Text size="small" color={colors.muted}>
+                    {words.rentedTo(flat.tenant)}
+                  </Text>
+                )}
+              </View>
+            </Pressable>
+            {flat.phone !== '' && <IconButton icon={PhoneIcon} label={words.call(flat.number)} color={colors.green} onPress={() => Linking.openURL(`tel:${flat.phone}`)} />}
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.page },
+  search: { paddingHorizontal: space.l, paddingBottom: space.s },
+  floor: { paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.s },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', paddingLeft: space.l, paddingRight: space.s, backgroundColor: colors.card, borderBottomWidth: 1, borderColor: colors.border },
+  flat: { flex: 1, minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.m },
+  empty: { padding: space.xl, textAlign: 'center' },
+});

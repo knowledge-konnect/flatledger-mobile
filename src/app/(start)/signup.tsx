@@ -1,0 +1,78 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { signUp } from '@/api/account';
+import { isEmail, isStrongPassword } from '@/checks';
+import { BackButton } from '@/components/BackButton';
+import { Button } from '@/components/Button';
+import { Field } from '@/components/Field';
+import { SaveFooter } from '@/components/SaveFooter';
+import { Screen } from '@/components/Screen';
+import { Text } from '@/components/Text';
+import { text } from '@/en';
+import { openApp } from '@/openApp';
+import { colors, space } from '@/theme';
+import { useSave } from '@/useSave';
+
+export default function Signup() {
+  const { society = '', address = '' } = useLocalSearchParams<{ society: string; address: string }>();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [tried, setTried] = useState(false);
+  const saving = useSave();
+
+  function submit() {
+    setTried(true);
+    if (!name.trim() || !isEmail(email) || !isStrongPassword(password)) return;
+    saving.run(() => signUp({ society, address, name: name.trim(), email: email.trim(), password }), () => openApp('/setup'));
+  }
+
+  return (
+    <Screen
+      header={<BackButton />}
+      footer={
+        <>
+          <SaveFooter saving={saving} title={text.createAccount} onPress={submit} />
+          <Button title={text.signup.haveAccount} kind="link" onPress={() => router.replace('/login')} />
+        </>
+      }
+    >
+      <View style={{ gap: space.s }}>
+        <Text size="title" accessibilityRole="header">
+          {text.signup.title}
+        </Text>
+        <Text color={colors.muted}>{text.signup.body(society)}</Text>
+      </View>
+      <Field
+        label={text.signup.name}
+        value={name}
+        onChangeText={setName}
+        error={tried && !name.trim() ? text.errors.name : undefined}
+        autoCapitalize="words"
+        autoComplete="name"
+      />
+      <Field
+        label={text.email}
+        placeholder={text.emailExample}
+        value={email}
+        onChangeText={setEmail}
+        error={tried && !isEmail(email) ? text.errors.email : undefined}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+      />
+      <Field
+        label={text.password}
+        placeholder={text.signup.passwordHint}
+        password
+        value={password}
+        onChangeText={setPassword}
+        error={tried && !isStrongPassword(password) ? text.errors.newPassword : undefined}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        onSubmitEditing={submit}
+      />
+    </Screen>
+  );
+}

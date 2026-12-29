@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "FlatLedger",
+    "slug": "flatledger-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.flatledger.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#047857",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.flatledger.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#047857"
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "FlatLedger uses your contacts only to fill in the name and phone number you pick."
+        }
+      ]
+    ],
+    "scheme": "flatledger"
+  }
+}

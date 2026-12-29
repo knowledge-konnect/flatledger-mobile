@@ -1,0 +1,13 @@
+import { text } from '@/en';
+
+export const rupees = (amount: number) => '₹' + amount.toLocaleString('en-IN');
+
+export const monthName = (date: string) => text.months[Number(date.slice(5, 7)) - 1];
+
+// These take API dates: 2027-01 or 2027-01-05
+export const shortMonth = (date: string) => monthName(date).slice(0, 3);
+export const monthYear = (date: string) => `${monthName(date)} ${date.slice(0, 4)}`;
+export const shortMonthYear = (date: string) => `${shortMonth(date)} ${date.slice(0, 4)}`;
+export const day = (date: string) => `${Number(date.slice(8))} ${monthName(date)}`;
+export const fullDay = (date: string) => `${day(date)} ${date.slice(0, 4)}`;
+export const shortDay = (date: string) => `${Number(date.slice(8))} ${shortMonth(date)}`;

@@ -1,0 +1,33 @@
+export const colors = {
+  page: '#F8FAFC',
+  card: '#FFFFFF',
+  border: '#E2E8F0',
+  fieldBorder: '#64748B',
+  text: '#0F172A',
+  muted: '#475569',
+  white: '#FFFFFF',
+  mint: '#ECFDF5',
+  brand: '#10B981', // pictures only
+  green: '#047857', // buttons, links, icons
+  deepGreen: '#064E3B', // main card
+  track: '#0B6B50', // behind the progress bar
+  progress: '#34D399',
+  dot: '#94A3B8',
+  red: '#9F1239',
+};
+
+export const status = {
+  paid: { text: '#065F46', back: '#D1FAE5' },
+  partPaid: { text: '#92400E', back: '#FEF3C7' },
+  due: { text: '#9F1239', back: '#FFE4E6' },
+};
+
+export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 32 };
+
+export const radius = { s: 8, m: 14, l: 20 };
+
+export const fonts = {
+  regular: 'Inter_400Regular',
+  semibold: 'Inter_600SemiBold',
+  bold: 'Inter_700Bold',
+};

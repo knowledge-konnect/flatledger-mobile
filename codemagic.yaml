@@ -20,8 +20,9 @@ workflows:
           npx expo prebuild --platform android --no-install
           echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
       - name: Build
-        working_directory: android
-        script: ./gradlew assembleRelease --no-daemon -x lintVitalRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+        script: |
+          cd android
+          ./gradlew assembleRelease --no-daemon -x lintVitalRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
       - name: Name the APK
         script: mv android/app/build/outputs/apk/release/app-release.apk FlatLedger-test.apk
     artifacts:

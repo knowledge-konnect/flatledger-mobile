@@ -1,10 +1,10 @@
-import { WhatsappLogoIcon } from '@/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Flat } from '@/api/flats';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { text } from '@/en';
+import { WhatsappLogoIcon } from '@/icons';
 import { space } from '@/theme';
 import { openWhatsApp } from '@/whatsapp';
 

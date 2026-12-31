@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { PhoneIcon, PlusIcon } from '@/icons';
 import { useState } from 'react';
 import { Linking, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +12,7 @@ import { pullDown } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
+import { PhoneIcon, PlusIcon } from '@/icons';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
@@ -43,6 +43,7 @@ export default function Flats() {
         <SearchBox value={search} onChange={setSearch} />
       </View>
       <SectionList
+        initialNumToRender={24}
         refreshControl={pullDown(pull)}
         sections={byFloor(flats.filter((flat) => matches(search, flat.number, flat.owner, flat.tenant)))}
         keyExtractor={(flat) => flat.id}

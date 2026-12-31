@@ -59,9 +59,10 @@ export const text = {
   createAccount: 'Create account',
   tabs: { home: 'Home', payments: 'Payments', expenses: 'Expenses', more: 'More', add: 'Add payment, expense or income' },
   home: {
-    flatsPaid: (paid: number, all: number) => `${paid} of ${all} flats have paid`,
+    flatsPaid: (paid: number, all: number) => `${paid} of ${all} flats paid`,
     received: 'Received',
     due: 'Still to pay',
+    allPaid: 'Everyone has paid',
     moneyLeft: 'Money left in bank and cash',
     spent: (month: string) => `Spent in ${month}`,
     otherIncome: 'Other income',
@@ -342,7 +343,7 @@ export const text = {
     general_maintenance: 'General',
     others: 'Other',
   },
-  expenses: { title: 'Expenses', spent: ' spent', add: 'Add', empty: 'No expenses this month' },
+  expenses: { title: 'Expenses', spent: ' spent', add: 'Add', addFirst: 'Add an expense', empty: 'No expenses this month' },
   editExpense: {
     add: 'Add expense',
     change: 'Change expense',
@@ -356,7 +357,7 @@ export const text = {
     sure: 'Delete this expense?',
     noAnswer: 'No answer from the server. Check the list of expenses first, because it may be saved already.',
   },
-  income: { title: 'Other income', received: ' received', add: 'Add', empty: 'No other income this month' },
+  income: { title: 'Other income', received: ' received', add: 'Add', addFirst: 'Add other income', empty: 'No other income this month' },
   newIncome: { title: 'Add other income', type: 'What was it for?', flat: 'Which flat paid?', noFlat: 'Not from a flat' },
   report: {
     title: 'Report',

@@ -1,7 +1,7 @@
-import { MagnifyingGlassIcon } from '@/icons';
 import { TextInput, View } from 'react-native';
 import { maxGrow } from '@/components/Text';
 import { text } from '@/en';
+import { MagnifyingGlassIcon } from '@/icons';
 import { colors, fonts, radius, space } from '@/theme';
 
 export const matches = (search: string, ...values: string[]) => values.some((value) => value.toLowerCase().includes(search.trim().toLowerCase()));

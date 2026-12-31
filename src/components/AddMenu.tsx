@@ -1,9 +1,9 @@
 import { type Href, router } from 'expo-router';
-import { BankIcon, CaretRightIcon, HandCoinsIcon, type Icon, ReceiptIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Sheet } from '@/components/Sheet';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { BankIcon, CaretRightIcon, HandCoinsIcon, type Icon, ReceiptIcon } from '@/icons';
 import { colors, space } from '@/theme';
 
 const words = text.addMenu;

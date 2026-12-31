@@ -1,8 +1,8 @@
 import { Contact, requestPermissionsAsync } from 'expo-contacts';
-import { AddressBookIcon } from '@/icons';
 import { Platform } from 'react-native';
 import { Button } from '@/components/Button';
 import { text } from '@/en';
+import { AddressBookIcon } from '@/icons';
 import { showToast } from '@/toast';
 
 // Fills a name and phone from the phone's contacts

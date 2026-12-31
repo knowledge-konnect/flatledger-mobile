@@ -1,9 +1,9 @@
-import { CaretLeftIcon, CaretRightIcon } from '@/icons';
 import { View } from 'react-native';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { shortMonthYear } from '@/format';
+import { CaretLeftIcon, CaretRightIcon } from '@/icons';
 import { space } from '@/theme';
 
 type Props = { at: { month: string; earlier?: string; later?: string }; onChange: (month?: string) => void };

@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { PlusIcon } from '@/icons';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
 import { getIncome } from '@/api/income';
 import { Button } from '@/components/Button';
+import { Empty } from '@/components/Empty';
 import { Loading } from '@/components/Loading';
 import { MoneyList } from '@/components/MoneyList';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
@@ -13,6 +13,7 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { day, rupees } from '@/format';
+import { PlusIcon } from '@/icons';
 import { useLoad } from '@/useLoad';
 
 const words = text.income;
@@ -35,10 +36,14 @@ export default function Income() {
           <Text size="amount">{rupees(data.total)}</Text>
           {words.received}
         </Text>
-        {canEdit() && <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/income/new')} />}
+        {canEdit() && data.income.length > 0 && <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/income/new')} />}
       </View>
+      {data.income.length === 0 && (
+        <Empty picture={require('../../../assets/pictures/send-receipt.png')} title={words.empty}>
+          {canEdit() && <Button title={words.addFirst} icon={PlusIcon} onPress={() => router.push('/income/new')} />}
+        </Empty>
+      )}
       <MoneyList
-        empty={words.empty}
         items={data.income.map(({ id, type, flatNumber, date, amount }) => ({ id, title: text.kinds[type], note: [flatNumber && text.flat(flatNumber), day(date)].filter(Boolean).join(', '), amount }))}
         onPress={(id) => router.push(`/receipt/${id}`)}
       />

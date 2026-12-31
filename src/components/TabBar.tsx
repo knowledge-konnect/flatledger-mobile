@@ -1,5 +1,4 @@
 import { type Href, router, usePathname } from 'expo-router';
-import { HandCoinsIcon, HouseIcon, type Icon, ListIcon, PlusIcon, ReceiptIcon } from '@/icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +6,7 @@ import { canEdit } from '@/api/client';
 import { AddMenu } from '@/components/AddMenu';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { HandCoinsIcon, HouseIcon, type Icon, ListIcon, PlusIcon, ReceiptIcon } from '@/icons';
 import { colors, fonts, space } from '@/theme';
 
 function Tab({ href, title, icon: Icon }: { href: Href; title: string; icon: Icon }) {
@@ -41,7 +41,7 @@ export function TabBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, backgroundColor: colors.card, boxShadow: '0 -4px 18px rgba(15, 23, 42, 0.07)' },
   tab: { flexGrow: 1, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 2 },
   add: { width: 56, height: 56, marginHorizontal: space.xs, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green },
 });

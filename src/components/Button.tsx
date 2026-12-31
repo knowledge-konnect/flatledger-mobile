@@ -27,7 +27,7 @@ export function Button({ title, label = title, onPress, kind = 'main', icon: Ico
       style={({ pressed }) => [styles.base, styles[kind], disabled && kind === 'main' && styles.off, pressed && styles.pressed]}
     >
       {busy ? <ActivityIndicator color={color} /> : Icon && <Icon size={24} color={color} />}
-      <Text size="strong" color={color}>
+      <Text size="strong" color={color} style={{ flexShrink: 1 }}>
         {title}
       </Text>
     </Pressable>
@@ -35,12 +35,12 @@ export function Button({ title, label = title, onPress, kind = 'main', icon: Ico
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 56, paddingHorizontal: space.l, borderRadius: radius.m, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s },
+  base: { minHeight: 56, paddingHorizontal: space.l, paddingVertical: space.s, borderRadius: radius.m, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.s },
   main: { backgroundColor: colors.green },
   outline: { backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.text },
-  small: { minHeight: 48, paddingHorizontal: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  small: { minHeight: 48, paddingHorizontal: 16, backgroundColor: colors.mint },
   danger: { borderWidth: 1.5, borderColor: colors.red, backgroundColor: colors.card },
   link: { minHeight: 48 },
   off: { backgroundColor: colors.border },
-  pressed: { opacity: 0.8 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

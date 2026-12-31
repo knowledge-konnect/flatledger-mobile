@@ -1,5 +1,5 @@
 export const colors = {
-  page: '#F8FAFC',
+  page: '#F4F7F6',
   card: '#FFFFFF',
   border: '#E2E8F0',
   fieldBorder: '#64748B',
@@ -12,6 +12,9 @@ export const colors = {
   deepGreen: '#064E3B', // main card
   track: '#0B6B50', // behind the progress bar
   progress: '#34D399',
+  gold: '#FBBF24', // money left and everyone has paid
+  goldBack: '#FEF3C7',
+  goldText: '#92400E',
   shape: '#E9EEF3', // while a page loads
   dot: '#94A3B8',
   red: '#9F1239',
@@ -28,6 +31,13 @@ export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 32 };
 export const maxWidth = 600; // on a tablet the screens stay in the middle
 
 export const radius = { s: 8, m: 14, l: 20 };
+
+// A white box on the page
+export const box = {
+  borderRadius: radius.l,
+  backgroundColor: colors.card,
+  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.06)',
+};
 
 export const fonts = {
   regular: 'Inter_400Regular',

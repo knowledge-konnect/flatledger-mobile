@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { XIcon } from '@/icons';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
@@ -16,6 +15,7 @@ import { Text } from '@/components/Text';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { text } from '@/en';
 import { day, monthYear, rupees } from '@/format';
+import { XIcon } from '@/icons';
 import { colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 import { useSave } from '@/useSave';

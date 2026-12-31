@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CaretRightIcon, PencilSimpleIcon, PhoneIcon } from '@/icons';
 import { useCallback } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
@@ -13,6 +12,7 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { fullDay, rupees } from '@/format';
+import { CaretRightIcon, PencilSimpleIcon, PhoneIcon } from '@/icons';
 import { colors } from '@/theme';
 import { useLoad } from '@/useLoad';
 

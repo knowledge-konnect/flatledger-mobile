@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { CaretRightIcon, PlusIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getCommittee } from '@/api/committee';
 import { Button } from '@/components/Button';
@@ -8,7 +7,8 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
-import { colors, radius, space } from '@/theme';
+import { CaretRightIcon, PlusIcon } from '@/icons';
+import { box, colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.committee;
@@ -48,7 +48,7 @@ export default function Committee() {
 }
 
 const styles = StyleSheet.create({
-  list: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.card },
+  list: box,
   row: { minHeight: 84, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: space.s },
   line: { borderTopWidth: 1, borderColor: colors.border },
 });

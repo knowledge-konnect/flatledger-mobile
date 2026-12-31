@@ -1,9 +1,9 @@
-import { EyeIcon, EyeSlashIcon } from '@/icons';
 import { type ComponentRef, type Ref, type RefObject, useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { IconButton } from '@/components/IconButton';
 import { maxGrow, Text } from '@/components/Text';
 import { text } from '@/en';
+import { EyeIcon, EyeSlashIcon } from '@/icons';
 import { colors, fonts, radius, space } from '@/theme';
 
 export type FieldRef = ComponentRef<typeof TextInput>;

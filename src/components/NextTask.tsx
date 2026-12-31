@@ -1,5 +1,4 @@
 import { type Href, router } from 'expo-router';
-import { AddressBookIcon, type Icon, ShareNetworkIcon, WhatsappLogoIcon } from '@/icons';
 import { canEdit } from '@/api/client';
 import type { Home } from '@/api/home';
 import { Button } from '@/components/Button';
@@ -7,6 +6,7 @@ import { Text } from '@/components/Text';
 import { addDays, today } from '@/dates';
 import { text } from '@/en';
 import { monthName } from '@/format';
+import { AddressBookIcon, type Icon, ShareNetworkIcon, WhatsappLogoIcon } from '@/icons';
 import { colors } from '@/theme';
 
 const words = text.nextTask;

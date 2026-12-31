@@ -1,6 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { EyeSlashIcon, ShareNetworkIcon } from '@/icons';
 import { type ComponentRef, useCallback, useRef, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
@@ -13,6 +12,7 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { monthYear, rupees } from '@/format';
+import { EyeSlashIcon, ShareNetworkIcon } from '@/icons';
 import { colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 

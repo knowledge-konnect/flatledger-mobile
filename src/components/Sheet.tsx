@@ -1,10 +1,10 @@
-import { XIcon } from '@/icons';
 import type { PropsWithChildren } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { XIcon } from '@/icons';
 import { colors, maxWidth, radius, space } from '@/theme';
 
 // Slides up from the bottom of the screen

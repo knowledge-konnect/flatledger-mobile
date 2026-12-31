@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { text } from '@/en';
 
@@ -10,7 +11,10 @@ export const onToast = (listener: typeof show) => {
 };
 
 // A short message at the bottom of any screen
-export const showToast = (message: string, undo?: () => void) => show({ message, undo });
+export function showToast(message: string, undo?: () => void) {
+  show({ message, undo });
+  if (message === text.saved) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+}
 
 export function savedAndBack() {
   showToast(text.saved);

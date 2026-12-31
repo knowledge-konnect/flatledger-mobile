@@ -13,7 +13,7 @@ export type Report = {
   otherIncome: number;
   spent: number;
   left: number; // money on the last day, or today
-  spentOn: { type: string; amount: number }[]; // biggest first
+  spentOn: { code: string; type: string; amount: number }[]; // biggest first
   flats: number;
   flatsPaid: number;
   toPay: { id: string; number: string; owner: string; amount: number }[];
@@ -32,7 +32,7 @@ export async function getReport(asked = today().slice(0, 7)): Promise<Report> {
     getExpenses(asked),
     getExpenseTypes(),
   ]);
-  const spentOn = types.map(({ code, name }) => ({ type: name, amount: expenses.filter((one) => one.type === code).reduce((sum, one) => sum + one.amount, 0) }));
+  const spentOn = types.map(({ code, name }) => ({ code, type: name, amount: expenses.filter((one) => one.type === code).reduce((sum, one) => sum + one.amount, 0) }));
   return {
     society: at.society,
     month: at.month,

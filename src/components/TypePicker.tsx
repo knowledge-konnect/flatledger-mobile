@@ -28,7 +28,7 @@ export function TypePicker({ label, types, value, onChange }: Props) {
               style={[styles.tile, on && styles.on]}
             >
               <Icon size={28} color={on ? colors.white : colors.green} weight={on ? 'fill' : 'regular'} />
-              <Text size="small" color={on ? colors.white : colors.text} style={{ textAlign: 'center' }}>
+              <Text size="small" maxFontSizeMultiplier={1.15} color={on ? colors.white : colors.text} style={{ textAlign: 'center' }}>
                 {name}
               </Text>
             </Pressable>
@@ -41,6 +41,6 @@ export function TypePicker({ label, types, value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
-  tile: { width: '31%', flexGrow: 1, minHeight: 84, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.s, borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.card },
+  tile: { width: '31%', flexGrow: 1, minHeight: 84, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: space.s, paddingHorizontal: 2, borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.card },
   on: { borderColor: colors.green, backgroundColor: colors.green },
 });

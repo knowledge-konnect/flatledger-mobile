@@ -1,10 +1,10 @@
-import { CheckCircleIcon, CircleIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { today } from '@/dates';
 import { text } from '@/en';
 import { fullDay } from '@/format';
+import { CheckCircleIcon, CircleIcon } from '@/icons';
 import { firstOfMonth } from '@/setup/draft';
 import { type StepProps, StepScreen } from '@/setup/StepScreen';
 import { colors, radius, space } from '@/theme';

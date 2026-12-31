@@ -1,5 +1,4 @@
 import { type Href, router } from 'expo-router';
-import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from '@/icons';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
 import { canEdit } from '@/api/client';
@@ -9,8 +8,9 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { fullDay } from '@/format';
+import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from '@/icons';
 import { openApp } from '@/openApp';
-import { colors, radius, space } from '@/theme';
+import { box, colors, space } from '@/theme';
 import { showToast } from '@/toast';
 import { useLoad } from '@/useLoad';
 
@@ -100,7 +100,7 @@ export default function More() {
 }
 
 const styles = StyleSheet.create({
-  list: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.card },
+  list: box,
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: 16, paddingVertical: space.s },
   line: { borderTopWidth: 1, borderColor: colors.border },
 });

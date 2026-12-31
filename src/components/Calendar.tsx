@@ -1,4 +1,3 @@
-import { CaretLeftIcon, CaretRightIcon } from '@/icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { IconButton } from '@/components/IconButton';
@@ -6,6 +5,7 @@ import { Text } from '@/components/Text';
 import { addDays } from '@/dates';
 import { text } from '@/en';
 import { fullDay, monthYear } from '@/format';
+import { CaretLeftIcon, CaretRightIcon } from '@/icons';
 import { colors } from '@/theme';
 
 type Props = { value: string; first: string; last: string; onChange: (day: string) => void };

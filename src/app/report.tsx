@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ShareNetworkIcon } from '@/icons';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { getReport } from '@/api/report';
@@ -8,10 +7,12 @@ import { Card } from '@/components/Card';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { Screen } from '@/components/Screen';
+import { SpendBars } from '@/components/SpendBars';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { rupees } from '@/format';
+import { ShareNetworkIcon } from '@/icons';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
@@ -50,9 +51,7 @@ export default function ReportScreen() {
           {words.spentOn}
         </Text>
         {spentOn.length === 0 && <Text color={colors.muted}>{text.expenses.empty}</Text>}
-        {spentOn.map(({ type, amount }) => (
-          <Row key={type} name={type} value={rupees(amount)} />
-        ))}
+        <SpendBars items={spentOn} />
       </Card>
       <Card>
         <Text size="strong" accessibilityRole="header">

@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { CheckCircleIcon } from '@/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
@@ -12,7 +11,8 @@ import { TopBar } from '@/components/TopBar';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { text } from '@/en';
 import { monthName, rupees } from '@/format';
-import { colors, radius, space } from '@/theme';
+import { CheckCircleIcon } from '@/icons';
+import { box, colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.remind;
@@ -58,7 +58,7 @@ export default function Remind() {
 }
 
 const styles = StyleSheet.create({
-  list: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.card },
+  list: box,
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: 16 },
   line: { borderTopWidth: 1, borderColor: colors.border },
 });

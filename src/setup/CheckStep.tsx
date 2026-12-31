@@ -1,4 +1,3 @@
-import { InfoIcon } from '@/icons';
 import { StyleSheet, View } from 'react-native';
 import { finishSetup } from '@/api/setup';
 import { Button } from '@/components/Button';
@@ -8,6 +7,7 @@ import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { addDays, isFirst } from '@/dates';
 import { day, fullDay, monthName, rupees } from '@/format';
+import { InfoIcon } from '@/icons';
 import { openApp } from '@/openApp';
 import { clearDraft, firstOfMonth, type StepName, toSetup } from '@/setup/draft';
 import { type StepProps, StepScreen } from '@/setup/StepScreen';

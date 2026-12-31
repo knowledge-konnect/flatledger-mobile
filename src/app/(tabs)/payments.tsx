@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CaretRightIcon, CheckCircleIcon } from '@/icons';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { canEdit } from '@/api/client';
 import { getMaintenance, type MonthFlat } from '@/api/maintenance';
+import { Button } from '@/components/Button';
+import { Empty } from '@/components/Empty';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { matches, SearchBox } from '@/components/SearchBox';
@@ -13,7 +14,8 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { rupees, shortDay } from '@/format';
-import { colors, radius, space } from '@/theme';
+import { CaretRightIcon, CheckCircleIcon, ShareNetworkIcon } from '@/icons';
+import { box, colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.payments;
@@ -50,7 +52,9 @@ export default function Payments() {
                 <Text size="strong" color={on ? colors.white : colors.text}>
                   {words[name](lists[name].length)}
                 </Text>
-                <Text color={on ? colors.mint : colors.muted}>{rupees(amounts[name])}</Text>
+                <Text color={on ? colors.mint : colors.muted} numberOfLines={1} adjustsFontSizeToFit>
+                  {rupees(amounts[name])}
+                </Text>
               </Pressable>
             );
           })}
@@ -62,7 +66,15 @@ export default function Payments() {
         keyExtractor={(flat) => flat.id}
         keyboardShouldPersistTaps="handled"
         refreshControl={pullDown(pull)}
-        ListEmptyComponent={<Text style={styles.empty}>{search ? text.nothingFound : data.flats.length ? words.empty[open] : words.empty.all}</Text>}
+        ListEmptyComponent={
+          search || open === 'paid' || !data.flats.length ? (
+            <Text style={styles.empty}>{search ? text.nothingFound : data.flats.length ? words.empty.paid : words.empty.all}</Text>
+          ) : (
+            <Empty picture={require('../../../assets/pictures/thank-you.png')} title={words.empty.toPay}>
+              <Button title={text.nextTask.share} icon={ShareNetworkIcon} onPress={() => router.push(`/share?month=${data.month}`)} />
+            </Empty>
+          )
+        }
         style={styles.list}
         renderItem={({ item }) => <Row flat={item} />}
       />
@@ -109,8 +121,8 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   top: { gap: space.m, paddingHorizontal: space.l, paddingBottom: space.m },
   tabs: { flexDirection: 'row', gap: space.s },
-  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.card },
-  tabOn: { backgroundColor: colors.deepGreen, borderColor: colors.deepGreen },
+  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card, boxShadow: box.boxShadow },
+  tabOn: { backgroundColor: colors.deepGreen },
   list: { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.s, borderBottomWidth: 1, borderColor: colors.border },
   number: { minWidth: 52, maxWidth: 96, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s, borderRadius: radius.s, backgroundColor: colors.mint },

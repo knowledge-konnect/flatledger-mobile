@@ -1,8 +1,8 @@
-import { MinusIcon, PlusIcon } from '@/icons';
 import { View } from 'react-native';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { MinusIcon, PlusIcon } from '@/icons';
 import { colors } from '@/theme';
 
 type Props = { label: string; value: number; max: number; onChange: (value: number) => void };

@@ -1,10 +1,10 @@
-import { ArrowLeftIcon } from '@/icons';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { ArrowLeftIcon } from '@/icons';
 import { type Draft, type StepName, steps } from '@/setup/draft';
 import { colors, space } from '@/theme';
 

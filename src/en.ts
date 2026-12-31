@@ -46,6 +46,7 @@ export const text = {
   password: 'Password',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+  opening: 'Know who paid, flat by flat',
   logIn: 'Log in',
   createAccount: 'Create account',
   tabs: { home: 'Home', payments: 'Payments', expenses: 'Expenses', more: 'More', add: 'Add payment, expense or income' },

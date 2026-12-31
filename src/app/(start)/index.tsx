@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { BuildingsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { renew } from '@/api/client';
 import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
+import { Opening } from '@/components/Opening';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { firstScreen, openApp } from '@/openApp';
@@ -33,7 +33,8 @@ export default function Start() {
   }
   useEffect(() => void check(), []);
 
-  return state === 'new' ? <Welcome /> : <Loading failed={state === 'failed'} retry={check} />;
+  if (state === 'new') return <Welcome />;
+  return state === 'failed' ? <Loading failed retry={check} /> : <Opening />;
 }
 
 function Welcome() {
@@ -43,9 +44,7 @@ function Welcome() {
   return (
     <View style={styles.page}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <View style={styles.logo}>
-          <BuildingsIcon size={22} color={colors.white} weight="fill" />
-        </View>
+        <Image source={require('../../../assets/logo.png')} style={styles.logo} />
         <Text size="heading">FlatLedger</Text>
       </SafeAreaView>
       <ScrollView
@@ -91,7 +90,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   fullHeight: { height: '100%' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.s, padding: space.l, backgroundColor: colors.mint },
-  logo: { width: 34, height: 34, borderRadius: radius.s, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green },
+  logo: { width: 34, height: 34, borderRadius: radius.s },
   panel: { flex: 1, paddingBottom: space.l, backgroundColor: colors.mint, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
   picture: { position: 'absolute', width: '100%', height: '100%' },
   words: { padding: space.l, paddingBottom: space.s, gap: space.m },

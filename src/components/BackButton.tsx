@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowLeftIcon } from 'phosphor-react-native';
+import { ArrowLeftIcon } from '@/icons';
 import { IconButton } from '@/components/IconButton';
 import { text } from '@/en';
 

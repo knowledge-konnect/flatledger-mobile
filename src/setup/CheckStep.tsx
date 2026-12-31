@@ -1,4 +1,4 @@
-import { InfoIcon } from 'phosphor-react-native';
+import { InfoIcon } from '@/icons';
 import { StyleSheet, View } from 'react-native';
 import { finishSetup } from '@/api/setup';
 import { Button } from '@/components/Button';

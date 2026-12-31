@@ -1,5 +1,5 @@
 import { type Href, router } from 'expo-router';
-import { BankIcon, CaretRightIcon, HandCoinsIcon, type Icon, ReceiptIcon } from 'phosphor-react-native';
+import { BankIcon, CaretRightIcon, HandCoinsIcon, type Icon, ReceiptIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Sheet } from '@/components/Sheet';
 import { Text } from '@/components/Text';

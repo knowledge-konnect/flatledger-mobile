@@ -1,4 +1,4 @@
-import { MagnifyingGlassIcon } from 'phosphor-react-native';
+import { MagnifyingGlassIcon } from '@/icons';
 import { TextInput, View } from 'react-native';
 import { maxGrow } from '@/components/Text';
 import { text } from '@/en';

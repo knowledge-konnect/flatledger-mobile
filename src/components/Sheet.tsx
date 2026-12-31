@@ -1,4 +1,4 @@
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from '@/icons';
 import type { PropsWithChildren } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

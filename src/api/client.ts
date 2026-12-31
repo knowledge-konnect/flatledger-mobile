@@ -1,5 +1,6 @@
 import { text } from '@/en';
 import { deleteToken, readToken, saveToken } from '@/api/token';
+import { clearSaved, getSaved, save } from '@/saved';
 
 const server = process.env.EXPO_PUBLIC_API_URL ?? 'https://flatledger-api.onrender.com';
 
@@ -111,6 +112,13 @@ type LoginAnswer = Session & { refreshToken: string };
 async function keep({ refreshToken, ...rest }: LoginAnswer) {
   await saveToken(refreshToken);
   session = rest;
+  save('session', { ...rest, accessToken: '' });
+  return session;
+}
+
+// Opens the app without waiting for the server: the first call gets the access token
+export async function resume() {
+  session = (await readToken()) ? getSaved<Session>('session') : undefined;
   return session;
 }
 
@@ -137,6 +145,7 @@ export function renew(): Promise<Session | null> {
 
 async function forget() {
   session = undefined;
+  clearSaved();
   await deleteToken();
 }
 
@@ -144,7 +153,7 @@ async function forget() {
 export async function api<T>(path: string, request: Request = {}): Promise<T> {
   // {society} is filled in here, because after a restart it is known only once renew is done
   const go = () => send(`/api${path.replace('{society}', session!.societyPublicId)}`, request);
-  const answer = session && (await go());
+  const answer = session?.accessToken ? await go() : undefined;
   if (answer && answer.status !== 401) return read(answer);
   if (await renew()) return read(await go());
   loggedOut();

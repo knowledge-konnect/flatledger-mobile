@@ -1,4 +1,4 @@
-import { CheckCircleIcon, CircleIcon } from 'phosphor-react-native';
+import { CheckCircleIcon, CircleIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';

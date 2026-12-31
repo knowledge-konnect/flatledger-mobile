@@ -1,3 +1,4 @@
+import { dayOf, today } from '@/dates';
 import { text } from '@/en';
 
 export const rupees = (amount: number) => '₹' + amount.toLocaleString('en-IN');
@@ -11,3 +12,10 @@ export const shortMonthYear = (date: string) => `${shortMonth(date)} ${date.slic
 export const day = (date: string) => `${Number(date.slice(8))} ${monthName(date)}`;
 export const fullDay = (date: string) => `${day(date)} ${date.slice(0, 4)}`;
 export const shortDay = (date: string) => `${Number(date.slice(8))} ${shortMonth(date)}`;
+
+// 10:30 today, or 5 Jan, 10:30
+export function updated(time: string) {
+  const at = new Date(time);
+  const clock = `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`;
+  return text.updated(dayOf(time) === today() ? '' : `${shortDay(dayOf(time))}, `, clock);
+}

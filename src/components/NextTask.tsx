@@ -1,5 +1,5 @@
 import { type Href, router } from 'expo-router';
-import { AddressBookIcon, type Icon, ShareNetworkIcon, WhatsappLogoIcon } from 'phosphor-react-native';
+import { AddressBookIcon, type Icon, ShareNetworkIcon, WhatsappLogoIcon } from '@/icons';
 import { canEdit } from '@/api/client';
 import type { Home } from '@/api/home';
 import { Button } from '@/components/Button';

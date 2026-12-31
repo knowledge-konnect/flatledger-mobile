@@ -1,5 +1,5 @@
 import { type Href, router, usePathname } from 'expo-router';
-import { HandCoinsIcon, HouseIcon, type Icon, ListIcon, PlusIcon, ReceiptIcon } from 'phosphor-react-native';
+import { HandCoinsIcon, HouseIcon, type Icon, ListIcon, PlusIcon, ReceiptIcon } from '@/icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

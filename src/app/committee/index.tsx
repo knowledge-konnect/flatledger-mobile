@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CaretRightIcon, PlusIcon } from 'phosphor-react-native';
+import { CaretRightIcon, PlusIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getCommittee } from '@/api/committee';
 import { Button } from '@/components/Button';

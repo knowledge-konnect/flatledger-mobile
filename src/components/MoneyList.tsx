@@ -1,4 +1,4 @@
-import { CaretRightIcon } from 'phosphor-react-native';
+import { CaretRightIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { rupees } from '@/format';

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { XIcon } from 'phosphor-react-native';
+import { XIcon } from '@/icons';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ShareNetworkIcon } from 'phosphor-react-native';
+import { ShareNetworkIcon } from '@/icons';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { getReport } from '@/api/report';
@@ -19,12 +19,13 @@ const words = text.report;
 
 export default function ReportScreen() {
   const { month } = useLocalSearchParams<{ month?: string }>();
-  const { data: report, failed, load } = useLoad(useCallback(() => getReport(month), [month]));
+  const { data: report, failed, load, pull } = useLoad(useCallback(() => getReport(month), [month]));
   if (!report || failed) return <Loading failed={failed} retry={load} />;
   const { start, maintenance, otherIncome, spent, left, spentOn, toPay, flats, flatsPaid } = report;
 
   return (
     <Screen
+      pull={pull}
       header={
         <TopBar title={words.title}>
           <MonthSwitcher at={report} onChange={(value) => router.setParams({ month: value })} />

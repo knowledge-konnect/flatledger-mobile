@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CaretRightIcon, PencilSimpleIcon, PhoneIcon } from 'phosphor-react-native';
+import { CaretRightIcon, PencilSimpleIcon, PhoneIcon } from '@/icons';
 import { useCallback } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';

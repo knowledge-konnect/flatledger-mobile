@@ -1,4 +1,4 @@
-import { EyeIcon, EyeSlashIcon } from 'phosphor-react-native';
+import { EyeIcon, EyeSlashIcon } from '@/icons';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { IconButton } from '@/components/IconButton';

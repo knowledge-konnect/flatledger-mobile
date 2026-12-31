@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon } from 'phosphor-react-native';
+import { CaretLeftIcon, CaretRightIcon } from '@/icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { IconButton } from '@/components/IconButton';

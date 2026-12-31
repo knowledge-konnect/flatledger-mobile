@@ -1,4 +1,4 @@
-import { WhatsappLogoIcon } from 'phosphor-react-native';
+import { WhatsappLogoIcon } from '@/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Flat } from '@/api/flats';

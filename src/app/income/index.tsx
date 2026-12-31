@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { PlusIcon } from 'phosphor-react-native';
+import { PlusIcon } from '@/icons';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
@@ -19,10 +19,11 @@ const words = text.income;
 
 export default function Income() {
   const [month, setMonth] = useState<string>(); // this month when empty
-  const { data, failed, load } = useLoad(useCallback(() => getIncome(month), [month]));
+  const { data, failed, load, pull } = useLoad(useCallback(() => getIncome(month), [month]));
   if (!data || failed) return <Loading failed={failed} retry={load} />;
   return (
     <Screen
+      pull={pull}
       header={
         <TopBar title={words.title}>
           <MonthSwitcher at={data} onChange={setMonth} />

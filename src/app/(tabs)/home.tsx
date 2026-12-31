@@ -1,5 +1,5 @@
 import { type Href, router } from 'expo-router';
-import { CaretRightIcon } from 'phosphor-react-native';
+import { CaretRightIcon } from '@/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getHome } from '@/api/home';
 import { Button } from '@/components/Button';
@@ -12,25 +12,25 @@ import { Text } from '@/components/Text';
 import { Windows } from '@/components/Windows';
 import { daysUntil } from '@/dates';
 import { text } from '@/en';
-import { monthName, monthYear, rupees } from '@/format';
+import { monthName, monthYear, rupees, updated } from '@/format';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.home;
 
 export default function Home() {
-  const { data: home, failed, load } = useLoad(getHome);
+  const { data: home, oldFrom, failed, load, pull } = useLoad(getHome, 'home');
   if (!home || failed) return <Loading failed={failed} retry={load} />;
   const { trial, ended, endsOn } = home.plan;
   const daysLeft = endsOn && daysUntil(endsOn);
   const planNote = ended ? text.plan.hasEnded : typeof daysLeft === 'number' && daysLeft <= 7 && text.plan.endsSoon(trial, daysLeft);
   return (
-    <Screen inTabs>
+    <Screen inTabs pull={pull}>
       <View>
         <Text size="heading" accessibilityRole="header">
           {home.society}
         </Text>
-        <Text color={colors.muted}>{monthYear(home.month)}</Text>
+        <Text color={colors.muted}>{[monthYear(home.month), oldFrom && updated(oldFrom)].filter(Boolean).join(', ')}</Text>
         {planNote && <Text color={colors.red}>{planNote}</Text>}
       </View>
 

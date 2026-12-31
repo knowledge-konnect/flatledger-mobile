@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CheckCircleIcon } from 'phosphor-react-native';
+import { CheckCircleIcon } from '@/icons';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';

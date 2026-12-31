@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { renew } from '@/api/client';
+import { renew, resume } from '@/api/client';
 import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
 import { Opening } from '@/components/Opening';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { firstScreen, openApp } from '@/openApp';
+import { getSaved } from '@/saved';
 import { colors, maxWidth, radius, space } from '@/theme';
 
 const pictures = [
@@ -24,6 +25,8 @@ export default function Start() {
   async function check() {
     setState('checking');
     try {
+      // Home was open before, so setup is done and its last figures can be shown at once
+      if (getSaved('home') && (await resume())) return openApp('/home');
       const session = await renew();
       if (session) openApp(await firstScreen(session));
       else setState('new');

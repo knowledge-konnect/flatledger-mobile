@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CaretRightIcon, CheckCircleIcon } from 'phosphor-react-native';
+import { CaretRightIcon, CheckCircleIcon } from '@/icons';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { getMaintenance, type MonthFlat } from '@/api/maintenance';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { matches, SearchBox } from '@/components/SearchBox';
+import { pullDown } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
@@ -23,7 +24,7 @@ export default function Payments() {
   const { show } = useLocalSearchParams<{ show?: List }>();
   const [month, setMonth] = useState<string>(); // this month when empty
   const [search, setSearch] = useState('');
-  const { data, failed, load } = useLoad(useCallback(() => getMaintenance(month), [month]));
+  const { data, failed, load, pull } = useLoad(useCallback(() => getMaintenance(month), [month]), month ? undefined : 'payments');
   if (!data || failed) return <Loading failed={failed} retry={load} />;
   const lists = {
     toPay: data.flats.filter((flat) => flat.state !== 'paid'),
@@ -60,6 +61,7 @@ export default function Payments() {
         data={lists[open].filter((flat) => matches(search, flat.number, flat.owner))}
         keyExtractor={(flat) => flat.id}
         keyboardShouldPersistTaps="handled"
+        refreshControl={pullDown(pull)}
         ListEmptyComponent={<Text style={styles.empty}>{search ? text.nothingFound : data.flats.length ? words.empty[open] : words.empty.all}</Text>}
         style={styles.list}
         renderItem={({ item }) => <Row flat={item} />}

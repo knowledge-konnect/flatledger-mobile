@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { PlusIcon } from 'phosphor-react-native';
+import { PlusIcon } from '@/icons';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
@@ -19,12 +19,13 @@ const words = text.expenses;
 
 export default function Expenses() {
   const [month, setMonth] = useState<string>(); // this month when empty
-  const { data, failed, load } = useLoad(useCallback(() => Promise.all([getExpenses(month), getExpenseTypes()]), [month]));
+  const { data, failed, load, pull } = useLoad(useCallback(() => Promise.all([getExpenses(month), getExpenseTypes()]), [month]), month ? undefined : 'expenses');
   if (!data || failed) return <Loading failed={failed} retry={load} />;
   const [spent, types] = data;
   return (
     <Screen
       inTabs
+      pull={pull}
       header={
         <TopBar tab title={words.title}>
           <MonthSwitcher at={spent} onChange={setMonth} />

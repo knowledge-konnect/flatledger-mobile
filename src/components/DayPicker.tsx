@@ -1,4 +1,4 @@
-import { CalendarBlankIcon } from 'phosphor-react-native';
+import { CalendarBlankIcon } from '@/icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getSociety } from '@/api/society';

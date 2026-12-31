@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon } from 'phosphor-react-native';
+import { MinusIcon, PlusIcon } from '@/icons';
 import { View } from 'react-native';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';

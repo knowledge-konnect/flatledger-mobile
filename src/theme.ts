@@ -12,6 +12,7 @@ export const colors = {
   deepGreen: '#064E3B', // main card
   track: '#0B6B50', // behind the progress bar
   progress: '#34D399',
+  shape: '#E9EEF3', // while a page loads
   dot: '#94A3B8',
   red: '#9F1239',
 };

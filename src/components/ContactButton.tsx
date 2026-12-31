@@ -1,5 +1,5 @@
 import { Contact, requestPermissionsAsync } from 'expo-contacts';
-import { AddressBookIcon } from 'phosphor-react-native';
+import { AddressBookIcon } from '@/icons';
 import { Platform } from 'react-native';
 import { Button } from '@/components/Button';
 import { text } from '@/en';

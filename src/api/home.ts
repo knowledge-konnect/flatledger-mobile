@@ -1,6 +1,7 @@
 import { api } from '@/api/client';
 import { getMaintenance } from '@/api/maintenance';
 import { getBill, getPlan, getSociety, type Plan } from '@/api/society';
+import { today } from '@/dates';
 
 export type Home = {
   society: string;
@@ -23,7 +24,7 @@ type ApiDashboard = { snapshot: { present_balance: number; total_expense: number
 export async function getHome(): Promise<Home> {
   const [month, { snapshot }, bill, { deletionDate }, plan] = await Promise.all([
     getMaintenance(),
-    api<ApiDashboard>('/dashboard'),
+    api<ApiDashboard>(`/dashboard?startDate=${today().slice(0, 7)}-01&endDate=${today()}`), // without dates it adds up all months
     getBill(),
     getSociety(),
     getPlan(),

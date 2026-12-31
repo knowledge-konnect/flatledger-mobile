@@ -1,5 +1,5 @@
 import { type Href, router } from 'expo-router';
-import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from 'phosphor-react-native';
+import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from '@/icons';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
 import { canEdit } from '@/api/client';

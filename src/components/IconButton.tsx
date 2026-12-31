@@ -1,4 +1,4 @@
-import type { Icon } from 'phosphor-react-native';
+import type { Icon } from '@/icons';
 import { Pressable } from 'react-native';
 import { colors } from '@/theme';
 

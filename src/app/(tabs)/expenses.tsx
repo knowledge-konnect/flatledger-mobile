@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { PlusIcon } from 'phosphor-react-native';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { getExpenses } from '@/api/expenses';
+import { canEdit } from '@/api/client';
+import { getExpenses, getExpenseTypes } from '@/api/expenses';
 import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
 import { MoneyList } from '@/components/MoneyList';
@@ -18,28 +19,29 @@ const words = text.expenses;
 
 export default function Expenses() {
   const [month, setMonth] = useState<string>(); // this month when empty
-  const { data, failed, load } = useLoad(useCallback(() => getExpenses(month), [month]));
+  const { data, failed, load } = useLoad(useCallback(() => Promise.all([getExpenses(month), getExpenseTypes()]), [month]));
   if (!data || failed) return <Loading failed={failed} retry={load} />;
+  const [spent, types] = data;
   return (
     <Screen
       inTabs
       header={
         <TopBar tab title={words.title}>
-          <MonthSwitcher at={data} onChange={setMonth} />
+          <MonthSwitcher at={spent} onChange={setMonth} />
         </TopBar>
       }
     >
       <View style={styles.row}>
         <Text>
-          <Text size="amount">{rupees(data.total)}</Text>
+          <Text size="amount">{rupees(spent.total)}</Text>
           {words.spent}
         </Text>
-        <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/expense/edit')} />
+        {canEdit() && <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/expense/edit')} />}
       </View>
       <MoneyList
         empty={words.empty}
-        items={data.expenses.map(({ id, type, note, date, amount }) => ({ id, title: text.expenseTypes[type], note: [day(date), note].filter(Boolean).join(', '), amount }))}
-        onPress={(id) => router.push(`/expense/edit?id=${encodeURIComponent(id)}&month=${data.month}`)}
+        items={spent.expenses.map(({ id, type, vendor, note, date, amount }) => ({ id, title: types.find((one) => one.code === type)?.name ?? type, note: [day(date), vendor, note].filter(Boolean).join(', '), amount }))}
+        onPress={canEdit() ? (id) => router.push(`/expense/edit?id=${id}&month=${spent.month}`) : undefined}
       />
     </Screen>
   );

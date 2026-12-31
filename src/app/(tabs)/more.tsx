@@ -2,6 +2,7 @@ import { type Href, router } from 'expo-router';
 import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, FileTextIcon, type Icon, MapPinIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from 'phosphor-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
+import { canEdit } from '@/api/client';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
@@ -11,7 +12,7 @@ import { colors, radius, space } from '@/theme';
 
 const words = text.more;
 
-type Link = { title: string; note: string; icon: Icon; href: Href };
+type Link = { title: string; note: string; icon: Icon; href: Href; forAdmin?: boolean }; // forAdmin: not for people who can only see
 
 const society: Link[] = [
   { ...words.flats, icon: BuildingsIcon, href: '/flats' },
@@ -20,9 +21,9 @@ const society: Link[] = [
 ];
 
 const settings: Link[] = [
-  { ...words.bill, icon: CalendarIcon, href: '/bill' },
-  { ...words.society, icon: MapPinIcon, href: '/society-details' },
-  { ...words.committee, icon: UsersThreeIcon, href: '/committee' },
+  { ...words.bill, icon: CalendarIcon, href: '/bill', forAdmin: true },
+  { ...words.society, icon: MapPinIcon, href: '/society-details', forAdmin: true },
+  { ...words.committee, icon: UsersThreeIcon, href: '/committee', forAdmin: true },
   { ...words.account, icon: UserIcon, href: '/account' },
 ];
 
@@ -42,10 +43,11 @@ function Row({ link: { title, note, icon: Icon, href }, first }: { link: Link; f
 }
 
 export default function More() {
+  const forMe = (links: Link[]) => links.filter((link) => canEdit() || !link.forAdmin);
   const leave = () => logOut().finally(() => openApp('/'));
   return (
     <Screen inTabs header={<TopBar tab title={text.tabs.more} />}>
-      {[society, settings].map((links) => (
+      {[society, settings].map(forMe).map((links) => (
         <View key={links[0].title} style={styles.list}>
           {links.map((link, i) => (
             <Row key={link.title} link={link} first={!i} />

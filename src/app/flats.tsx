@@ -3,6 +3,7 @@ import { PhoneIcon, PlusIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { canEdit } from '@/api/client';
 import { type Flat, getFlats } from '@/api/flats';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
@@ -35,7 +36,7 @@ export default function Flats() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
       <TopBar title={words.title(flats.length)}>
-        <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/flat/edit')} />
+        {canEdit() && <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/flat/edit')} />}
       </TopBar>
       <View style={styles.search}>
         <SearchBox value={search} onChange={setSearch} />

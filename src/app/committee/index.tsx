@@ -30,9 +30,11 @@ export default function Committee() {
           <Pressable key={id} accessibilityRole="button" onPress={() => router.push(`/committee/edit?id=${id}`)} style={[styles.row, i > 0 && styles.line]}>
             <View style={{ flex: 1 }}>
               <Text size="strong">{name}</Text>
-              <Text size="small" color={colors.muted}>
-                {email}
-              </Text>
+              {email !== '' && (
+                <Text size="small" color={colors.muted}>
+                  {email}
+                </Text>
+              )}
               <Text size="small" color={colors.green}>
                 {words.roles[role]}
               </Text>

@@ -322,6 +322,7 @@ export const text = {
     date: 'Paid on',
     remove: 'Delete expense',
     sure: 'Delete this expense?',
+    noAnswer: 'No answer from the server. Check the list of expenses first, because it may be saved already.',
   },
   income: { title: 'Other income', received: ' received', add: 'Add', empty: 'No other income this month' },
   newIncome: { title: 'Add other income', type: 'What was it for?', flat: 'Which flat paid?', noFlatHint: 'Leave empty if it is not from a flat', flatExample: 'Like 101', noFlat: (flat: string) => `There is no flat ${flat}` },
@@ -349,7 +350,6 @@ export const text = {
     password: 'First password',
     remove: 'Remove member',
     sure: (name: string) => `Remove ${name}? They cannot open this society any more.`,
-    onlyAdmin: 'Could not remove. A society needs at least one person who can change everything.',
   },
   newPassword2: { current: 'Current password', next: 'New password', first: 'Choose your own password. Only you should know it.', failed: 'Could not change it. Check your internet and try again.' },
   share: {

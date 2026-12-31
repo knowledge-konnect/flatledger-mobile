@@ -52,7 +52,7 @@ export default function EditMember() {
       <Field label={text.phone} value={member.phone} onChangeText={(phone) => change({ phone: phone.replace(/\D/g, '') })} maxLength={10} keyboardType="number-pad" error={tried ? errors.phone : undefined} />
       <Choices label={words.role} options={roles} value={member.role} onChange={(role) => change({ role })} />
       {id === '' && <Field label={words.password} hint={text.errors.newPassword} password value={password} onChangeText={setPassword} autoCapitalize="none" autoComplete="off" error={tried ? errors.password : undefined} />}
-      {id !== '' && <ConfirmButton title={words.remove} question={words.sure(member.name)} onConfirm={() => saving.run(() => removeMember(id), () => (showToast(text.removed), router.back()), words.onlyAdmin)} />}
+      {id !== '' && <ConfirmButton title={words.remove} question={words.sure(member.name)} onConfirm={() => saving.run(() => removeMember(id), () => (showToast(text.removed), router.back()))} />}
     </Screen>
   );
 }

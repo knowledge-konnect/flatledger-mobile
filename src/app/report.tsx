@@ -50,13 +50,18 @@ export default function ReportScreen() {
         </Text>
         {spentOn.length === 0 && <Text color={colors.muted}>{text.expenses.empty}</Text>}
         {spentOn.map(({ type, amount }) => (
-          <Row key={type} name={text.expenseTypes[type]} value={rupees(amount)} />
+          <Row key={type} name={type} value={rupees(amount)} />
         ))}
       </Card>
       <Card>
         <Text size="strong" accessibilityRole="header">
           {text.home.flatsPaid(flatsPaid, flats)}
         </Text>
+        {toPay.length > 0 && (
+          <Text size="small" color={colors.muted}>
+            {text.home.due}
+          </Text>
+        )}
         {toPay.map(({ id, number, owner, amount }) => (
           <Row key={id} name={[number, owner].filter(Boolean).join('  ')} value={rupees(amount)} />
         ))}

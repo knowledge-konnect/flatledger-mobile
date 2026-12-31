@@ -6,12 +6,12 @@ import { colors, radius, space } from '@/theme';
 
 type Item = { id: string; title: string; note: string; amount: number };
 
-export function MoneyList({ items, empty, onPress }: { items: Item[]; empty: string; onPress: (id: string) => void }) {
+export function MoneyList({ items, empty, onPress }: { items: Item[]; empty: string; onPress?: (id: string) => void }) {
   return (
     <View style={styles.list}>
       {items.length === 0 && <Text style={styles.empty}>{empty}</Text>}
       {items.map(({ id, title, note, amount }, i) => (
-        <Pressable key={id} accessibilityRole="button" onPress={() => onPress(id)} style={[styles.row, i > 0 && styles.line]}>
+        <Pressable key={id} accessibilityRole={onPress && 'button'} disabled={!onPress} onPress={() => onPress?.(id)} style={[styles.row, i > 0 && styles.line]}>
           <View style={{ flex: 1 }}>
             <Text size="strong">{title}</Text>
             <Text size="small" color={colors.muted}>
@@ -19,7 +19,7 @@ export function MoneyList({ items, empty, onPress }: { items: Item[]; empty: str
             </Text>
           </View>
           <Text size="strong">{rupees(amount)}</Text>
-          <CaretRightIcon size={18} color={colors.muted} />
+          {onPress && <CaretRightIcon size={18} color={colors.muted} />}
         </Pressable>
       ))}
     </View>

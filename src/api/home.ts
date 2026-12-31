@@ -1,6 +1,6 @@
 import { api } from '@/api/client';
 import { getMaintenance } from '@/api/maintenance';
-import { getBill, getSociety } from '@/api/society';
+import { getBill, getPlan, getSociety, type Plan } from '@/api/society';
 
 export type Home = {
   society: string;
@@ -15,16 +15,18 @@ export type Home = {
   spent: number;
   otherIncome: number;
   deletionDate?: string;
+  plan: Plan;
 };
 
 type ApiDashboard = { snapshot: { present_balance: number; total_expense: number; other_income: number } };
 
 export async function getHome(): Promise<Home> {
-  const [month, { snapshot }, bill, { deletionDate }] = await Promise.all([
+  const [month, { snapshot }, bill, { deletionDate }, plan] = await Promise.all([
     getMaintenance(),
     api<ApiDashboard>('/dashboard'),
     getBill(),
     getSociety(),
+    getPlan(),
   ]);
   return {
     society: month.society,
@@ -39,5 +41,6 @@ export async function getHome(): Promise<Home> {
     spent: snapshot.total_expense,
     otherIncome: snapshot.other_income,
     deletionDate,
+    plan,
   };
 }

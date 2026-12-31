@@ -10,6 +10,7 @@ import { NextTask } from '@/components/NextTask';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Windows } from '@/components/Windows';
+import { daysUntil } from '@/dates';
 import { text } from '@/en';
 import { monthName, monthYear, rupees } from '@/format';
 import { colors, space } from '@/theme';
@@ -20,6 +21,9 @@ const words = text.home;
 export default function Home() {
   const { data: home, failed, load } = useLoad(getHome);
   if (!home || failed) return <Loading failed={failed} retry={load} />;
+  const { trial, ended, endsOn } = home.plan;
+  const daysLeft = endsOn && daysUntil(endsOn);
+  const planNote = ended ? text.plan.hasEnded : typeof daysLeft === 'number' && daysLeft <= 7 && text.plan.endsSoon(trial, daysLeft);
   return (
     <Screen inTabs>
       <View>
@@ -27,6 +31,7 @@ export default function Home() {
           {home.society}
         </Text>
         <Text color={colors.muted}>{monthYear(home.month)}</Text>
+        {planNote && <Text color={colors.red}>{planNote}</Text>}
       </View>
 
       <DeletionNotice date={home.deletionDate} />

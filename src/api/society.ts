@@ -1,4 +1,5 @@
 import { api } from '@/api/client';
+import { dayOf } from '@/dates';
 
 export type Society = { name: string; address: string; firstDay: string; deletionDate?: string }; // the API refuses payments and expenses before firstDay
 export type Bill = { amount: number; dueDay: number }; // dueDay is 1 to 28
@@ -16,6 +17,17 @@ export const saveSociety = (details: Pick<Society, 'name' | 'address'>) => api<v
 const deletionPath = '/societies/{society}/deletion';
 export const requestDeletion = (password: string) => api<void>(deletionPath, { method: 'POST', body: { password } });
 export const cancelDeletion = () => api<void>(deletionPath, { method: 'DELETE' });
+
+export type Plan = { trial: boolean; ended: boolean; endsOn?: string };
+
+type SavedPlan = { status: string; accessAllowed: boolean; trialEndDate?: string; currentPeriodEnd?: string };
+
+export async function getPlan(): Promise<Plan> {
+  const { status, accessAllowed, trialEndDate, currentPeriodEnd } = await api<SavedPlan>('/subscriptions/status');
+  const trial = status === 'trial';
+  const end = trial ? trialEndDate : currentPeriodEnd;
+  return { trial, ended: !accessAllowed, endsOn: end && dayOf(end) };
+}
 
 const billPath = '/societies/{society}/maintenance-config';
 

@@ -4,6 +4,11 @@ const toText = (date: Date) => `${date.getFullYear()}-${two(date.getMonth() + 1)
 // Days are text like 2027-01-05, in the phone's own time zone
 export const today = () => toText(new Date());
 
+// The day on this phone at a time from the API
+export const dayOf = (time: string) => toText(new Date(time));
+
+export const daysUntil = (day: string) => Math.round((Date.parse(day) - Date.parse(today())) / 86_400_000);
+
 // The first day of a month
 export const isFirst = (day: string) => day.endsWith('-01');
 

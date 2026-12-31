@@ -1,15 +1,18 @@
 import { type Href, router } from 'expo-router';
-import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from 'phosphor-react-native';
+import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from 'phosphor-react-native';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
 import { canEdit } from '@/api/client';
+import { getPlan } from '@/api/society';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
+import { fullDay } from '@/format';
 import { openApp } from '@/openApp';
 import { colors, radius, space } from '@/theme';
 import { showToast } from '@/toast';
+import { useLoad } from '@/useLoad';
 
 const words = text.more;
 
@@ -54,6 +57,7 @@ function Row({ link: { title, note, icon: Icon, href, web }, first }: { link: Li
 
 export default function More() {
   const forMe = (links: Link[]) => links.filter((link) => canEdit() || !link.forAdmin);
+  const { data: plan } = useLoad(getPlan);
   const leave = () => logOut().finally(() => openApp('/'));
   return (
     <Screen inTabs header={<TopBar tab title={text.tabs.more} />}>
@@ -64,6 +68,17 @@ export default function More() {
           ))}
         </View>
       ))}
+      {plan && (
+        <View style={[styles.list, styles.row]}>
+          <CrownSimpleIcon size={26} color={colors.green} />
+          <View style={{ flex: 1 }}>
+            <Text size="strong">{text.plan.title}</Text>
+            <Text size="small" color={plan.ended ? colors.red : colors.muted}>
+              {plan.ended ? text.plan.ended : plan.endsOn ? (plan.trial ? text.plan.trial : text.plan.paid)(fullDay(plan.endsOn)) : text.plan.active}
+            </Text>
+          </View>
+        </View>
+      )}
       <View style={[styles.list, styles.row]}>
         <TranslateIcon size={26} color={colors.green} />
         <View style={{ flex: 1 }}>

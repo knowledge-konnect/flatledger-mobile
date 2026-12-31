@@ -1,0 +1,46 @@
+# Builds an Android app for testing after each push to develop.
+# Download it on the phone: github.com/knowledge-konnect/flatledger-mobile/releases/tag/test-app
+# It is signed with the public test key, so it is not for the Play Store.
+name: Test APK
+
+on:
+  push:
+    branches: [develop]
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: write # to put the APK on the release page
+
+concurrency:
+  group: test-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -x lintVitalRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+      - name: Put the APK on the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv android/app/build/outputs/apk/release/app-release.apk FlatLedger-test.apk
+          gh release view test-app >/dev/null 2>&1 || gh release create test-app --prerelease --target develop --title "FlatLedger test app" --notes "Android app for testing only."
+          gh release upload test-app FlatLedger-test.apk --clobber

@@ -1,5 +1,5 @@
 import { api } from '@/api/client';
-import { getExpenses, getExpenseTypes } from '@/api/expenses';
+import { getExpenses, getExpenseTypes, type SpentOn, totalByType } from '@/api/expenses';
 import { getMaintenance } from '@/api/maintenance';
 import { today } from '@/dates';
 
@@ -13,7 +13,7 @@ export type Report = {
   otherIncome: number;
   spent: number;
   left: number; // money on the last day, or today
-  spentOn: { code: string; type: string; amount: number }[]; // biggest first
+  spentOn: SpentOn[];
   flats: number;
   flatsPaid: number;
   toPay: { id: string; number: string; owner: string; amount: number }[];
@@ -32,7 +32,6 @@ export async function getReport(asked = today().slice(0, 7)): Promise<Report> {
     getExpenses(asked),
     getExpenseTypes(),
   ]);
-  const spentOn = types.map(({ code, name }) => ({ code, type: name, amount: expenses.filter((one) => one.type === code).reduce((sum, one) => sum + one.amount, 0) }));
   return {
     society: at.society,
     month: at.month,
@@ -43,7 +42,7 @@ export async function getReport(asked = today().slice(0, 7)): Promise<Report> {
     otherIncome: paid.other_income,
     spent: money.expenses,
     left: money.closing_balance,
-    spentOn: spentOn.filter((one) => one.amount).sort((a, b) => b.amount - a.amount),
+    spentOn: totalByType(expenses, types),
     flats: at.flats.length,
     flatsPaid: at.flats.filter((flat) => flat.state === 'paid').length,
     toPay: at.flats.filter((flat) => flat.toPay).map(({ id, number, owner, toPay }) => ({ id, number, owner, amount: toPay })),

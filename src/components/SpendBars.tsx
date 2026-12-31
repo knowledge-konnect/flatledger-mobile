@@ -1,11 +1,12 @@
 import { StyleSheet, View } from 'react-native';
+import type { SpentOn } from '@/api/expenses';
 import { Text } from '@/components/Text';
 import { typeIcon } from '@/components/typeIcon';
 import { rupees } from '@/format';
 import { colors, space } from '@/theme';
 
 // Where the money went, biggest first. Each bar is compared with the biggest one.
-export function SpendBars({ items }: { items: { code: string; type: string; amount: number }[] }) {
+export function SpendBars({ items }: { items: SpentOn[] }) {
   return items.map(({ code, type, amount }) => {
     const Icon = typeIcon(code);
     return (

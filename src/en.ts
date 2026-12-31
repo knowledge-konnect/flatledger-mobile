@@ -60,13 +60,22 @@ export const text = {
   tabs: { home: 'Home', payments: 'Payments', expenses: 'Expenses', more: 'More', add: 'Add payment, expense or income' },
   home: {
     flatsPaid: (paid: number, all: number) => `${paid} of ${all} flats paid`,
-    received: 'Received',
+    received: (month: string) => `Paid for ${month}`,
     due: 'Still to pay',
     allPaid: 'Everyone has paid',
     moneyLeft: 'Money left in bank and cash',
     spent: (month: string) => `Spent in ${month}`,
     otherIncome: 'Other income',
+    spentBefore: (amount: string, month: string) => `${amount} in ${month}`,
+    latest: 'Latest entries',
     report: 'See month report',
+  },
+  graph: {
+    title: 'Money in and out',
+    came: 'Came in',
+    went: 'Went out',
+    month: (month: string, came: string, went: string) => `${month}, ${came} came in, ${went} went out`,
+    report: (month: string) => `See ${month} report`,
   },
   nextTask: {
     noBills: (month: string) => `No bills this month. The next bills are for ${month}.`,
@@ -343,7 +352,7 @@ export const text = {
     general_maintenance: 'General',
     others: 'Other',
   },
-  expenses: { title: 'Expenses', spent: ' spent', add: 'Add', addFirst: 'Add an expense', empty: 'No expenses this month' },
+  expenses: { title: 'Expenses', spentOn: 'Where the money went', all: 'All expenses', spent: ' spent', add: 'Add', addFirst: 'Add an expense', empty: 'No expenses this month' },
   editExpense: {
     add: 'Add expense',
     change: 'Change expense',

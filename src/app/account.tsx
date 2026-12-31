@@ -33,7 +33,7 @@ export default function Account() {
       </Card>
       <Field label={text.phone} value={phone} onChangeText={(value) => setTyped(value.replace(/\D/g, ''))} maxLength={10} keyboardType="number-pad" error={isPhone(phone) ? undefined : text.errors.phone} />
       <Button title={text.changePassword} kind="outline" onPress={() => router.push('/password')} />
-      {canEdit() && <Button title={text.deletion.title} kind="danger" onPress={() => router.push('/delete-account')} />}
+      {canEdit() && <Button title={text.deletion.title} kind="remove" onPress={() => router.push('/delete-account')} />}
     </Screen>
   );
 }

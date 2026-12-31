@@ -35,6 +35,15 @@ export async function getNewExpense() {
   };
 }
 
+export type SpentOn = { code: string; type: string; amount: number };
+
+// The total of each type, biggest first
+export const totalByType = (expenses: Expense[], types: ExpenseType[]): SpentOn[] =>
+  types
+    .map(({ code, name }) => ({ code, type: name, amount: expenses.filter((one) => one.type === code).reduce((sum, one) => sum + one.amount, 0) }))
+    .filter((one) => one.amount)
+    .sort((a, b) => b.amount - a.amount);
+
 type ApiExpense = { publicId: string; dateIncurred: string; categoryCode: string; vendor?: string; description?: string; amount: number };
 
 export async function getExpenses(asked?: string): Promise<MonthExpenses> {

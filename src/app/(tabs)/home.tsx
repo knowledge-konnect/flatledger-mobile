@@ -1,26 +1,36 @@
 import { type Href, router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { getHome } from '@/api/home';
+import { canEdit } from '@/api/client';
+import { type Entry, getHome } from '@/api/home';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { DeletionNotice } from '@/components/DeletionNotice';
 import { Loading } from '@/components/Loading';
+import { MoneyGraph } from '@/components/MoneyGraph';
+import { MoneyList } from '@/components/MoneyList';
 import { NextTask } from '@/components/NextTask';
 import { Rupees } from '@/components/Rupees';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
+import { typeIcon } from '@/components/typeIcon';
 import { Windows } from '@/components/Windows';
-import { daysUntil } from '@/dates';
+import { addDays, daysUntil } from '@/dates';
 import { text } from '@/en';
-import { monthName, monthYear, rupees, updated } from '@/format';
-import { CaretRightIcon, CurrencyInrIcon } from '@/icons';
+import { monthName, monthYear, rupees, shortDay, updated } from '@/format';
+import { CaretRightIcon, CurrencyInrIcon, HandCoinsIcon } from '@/icons';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.home;
 
+const pathOf = ({ flat, expense }: Entry): Href => {
+  if (flat) return `/flat/${flat.id}`;
+  if (!expense) return '/income';
+  return canEdit() ? `/expense/edit?id=${expense.id}&month=${expense.date.slice(0, 7)}` : '/expenses';
+};
+
 export default function Home() {
-  const { data: home, oldFrom, failed, load, pull } = useLoad(getHome, 'home');
+  const { data: home, oldFrom, failed, load, pull } = useLoad(getHome, 'home2');
   if (!home || failed) return <Loading failed={failed} retry={load} />;
   const { trial, ended, endsOn } = home.plan;
   const daysLeft = endsOn && daysUntil(endsOn);
@@ -44,7 +54,7 @@ export default function Home() {
           </Text>
           <Windows paid={home.paid} />
           <View style={styles.amounts}>
-            <Amount name={words.received} amount={home.received} />
+            <Amount name={words.received(monthName(home.month))} amount={home.received} />
             <Amount name={words.due} amount={home.due} />
           </View>
         </Pressable>
@@ -62,11 +72,32 @@ export default function Home() {
           </View>
         </View>
         <View>
-          <Line name={words.spent(monthName(home.month))} amount={home.spent} href="/expenses" />
+          <Line name={words.spent(monthName(home.month))} amount={home.spent} note={home.spentBefore === undefined ? undefined : words.spentBefore(rupees(home.spentBefore), monthName(addDays(`${home.month}-01`, 0, -1)))} href="/expenses" />
           <Line name={words.otherIncome} amount={home.otherIncome} href="/income" />
         </View>
-        <Button title={words.report} kind="small" onPress={() => router.push('/report')} />
+        {home.months.length < 2 && <Button title={words.report} kind="small" onPress={() => router.push('/report')} />}
       </Card>
+
+      {home.months.length > 1 && <MoneyGraph months={home.months} />}
+
+      {home.latest.length > 0 && (
+        <>
+          <Text size="strong" accessibilityRole="header">
+            {words.latest}
+          </Text>
+          <MoneyList
+            items={home.latest.map(({ date, amount, flat, expense }, i) => ({
+              id: String(i),
+              icon: expense ? typeIcon(expense.type) : HandCoinsIcon,
+              title: expense?.name ?? (flat ? text.flat(flat.number) : words.otherIncome),
+              note: [shortDay(date), expense?.vendor, expense?.note].filter(Boolean).join(', '),
+              amount,
+              sign: expense ? '−' : '+',
+            }))}
+            onPress={(id) => router.push(pathOf(home.latest[Number(id)]))}
+          />
+        </>
+      )}
     </Screen>
   );
 }
@@ -80,10 +111,17 @@ function Amount({ name, amount }: { name: string; amount: number }) {
   );
 }
 
-function Line({ name, amount, href }: { name: string; amount: number; href: Href }) {
+function Line({ name, note, amount, href }: { name: string; note?: string; amount: number; href: Href }) {
   return (
     <Pressable accessibilityRole="button" onPress={() => router.navigate(href)} style={styles.line}>
-      <Text style={{ flex: 1 }}>{name}</Text>
+      <View style={{ flex: 1 }}>
+        <Text>{name}</Text>
+        {note && (
+          <Text size="small" color={colors.muted}>
+            {note}
+          </Text>
+        )}
+      </View>
       <Text size="strong">{rupees(amount)}</Text>
       <CaretRightIcon size={18} color={colors.muted} />
     </Pressable>
@@ -95,5 +133,5 @@ const styles = StyleSheet.create({
   money: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.xs },
   coin: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: colors.goldBack },
   amounts: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
-  line: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.s, borderTopWidth: 1, borderColor: colors.border },
+  line: { minHeight: 52, paddingVertical: space.xs, flexDirection: 'row', alignItems: 'center', gap: space.s, borderTopWidth: 1, borderColor: colors.border },
 });

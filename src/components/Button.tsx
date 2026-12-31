@@ -7,13 +7,13 @@ type Props = {
   title: string;
   label?: string; // for screen readers, when the title alone is not clear
   onPress: () => void;
-  kind?: 'main' | 'outline' | 'small' | 'link' | 'danger';
+  kind?: 'main' | 'outline' | 'small' | 'link' | 'danger' | 'remove'; // remove asks again before it deletes
   icon?: Icon;
   disabled?: boolean;
   busy?: boolean;
 };
 
-const ink = { main: colors.white, outline: colors.text, small: colors.green, link: colors.green, danger: colors.red };
+const ink = { main: colors.white, outline: colors.text, small: colors.green, link: colors.green, danger: colors.red, remove: colors.red };
 
 export function Button({ title, label = title, onPress, kind = 'main', icon: Icon, disabled = false, busy = false }: Props) {
   const color = disabled ? colors.muted : ink[kind];
@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
   small: { minHeight: 48, paddingHorizontal: 16, backgroundColor: colors.mint },
   danger: { borderWidth: 1.5, borderColor: colors.red, backgroundColor: colors.card },
   link: { minHeight: 48 },
+  remove: { minHeight: 48 },
   off: { backgroundColor: colors.border },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

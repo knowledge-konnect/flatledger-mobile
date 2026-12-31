@@ -8,7 +8,7 @@ import { space } from '@/theme';
 // Asks once more before deleting
 export function ConfirmButton({ title, question, onConfirm }: { title: string; question: string; onConfirm: () => void }) {
   const [asking, setAsking] = useState(false);
-  if (!asking) return <Button title={title} kind="danger" onPress={() => setAsking(true)} />;
+  if (!asking) return <Button title={title} kind="remove" onPress={() => setAsking(true)} />;
   return (
     <View style={{ gap: space.m }}>
       <Text accessibilityLiveRegion="polite">{question}</Text>

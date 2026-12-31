@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Linking } from 'react-native';
 import { logIn } from '@/api/account';
-import { isEmail } from '@/checks';
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { PictureScreen } from '@/components/PictureScreen';
 import { SaveFooter } from '@/components/SaveFooter';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
-import { openApp } from '@/openApp';
+import { firstScreen, openApp } from '@/openApp';
 import { useSave } from '@/useSave';
 
 export default function Login() {
@@ -20,8 +19,8 @@ export default function Login() {
 
   function submit() {
     setTried(true);
-    if (!isEmail(email) || !password) return;
-    saving.run(() => logIn({ email: email.trim(), password }), () => openApp('/home'), text.login.failed);
+    if (!email.trim() || !password) return;
+    saving.run(async () => firstScreen(await logIn({ email: email.trim(), password })), openApp, text.login.failed);
   }
 
   return (
@@ -38,11 +37,10 @@ export default function Login() {
         {text.login.title}
       </Text>
       <Field
-        label={text.email}
-        placeholder={text.emailExample}
+        label={text.login.email}
         value={email}
         onChangeText={setEmail}
-        error={tried && !isEmail(email) ? text.errors.email : undefined}
+        error={tried && !email.trim() ? text.errors.login : undefined}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"

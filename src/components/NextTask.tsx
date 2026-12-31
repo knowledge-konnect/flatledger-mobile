@@ -5,7 +5,7 @@ import type { Home } from '@/api/home';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Text } from '@/components/Text';
-import { today } from '@/dates';
+import { addDays, today } from '@/dates';
 import { text } from '@/en';
 import { monthName } from '@/format';
 import { colors, radius, space } from '@/theme';
@@ -14,9 +14,10 @@ const words = text.nextTask;
 
 type Task = { icon: Icon; title: string; note?: string; action?: string; go?: () => void };
 
-function nextTask({ flats, flatsPaid, month, dueDay, withoutPhone }: Home): Task {
+function nextTask({ billed, flats, flatsPaid, month, dueDay, withoutPhone }: Home): Task {
   const unpaid = flats - flatsPaid;
-  if (!unpaid) return { icon: ConfettiIcon, title: words.allPaid(monthName(month)), action: words.share, go: () => router.push(`/share?month=${month}`) };
+  if (!billed && !unpaid && withoutPhone.length <= flats / 2) return { icon: CalendarCheckIcon, title: words.noBills, note: words.nextBills(monthName(addDays(`${month}-01`, 0, 1))) };
+  if (billed && !unpaid) return { icon: ConfettiIcon, title: words.allPaid(monthName(month)), action: words.share, go: () => router.push(`/share?month=${month}`) };
   if (withoutPhone.length > flats / 2) return { icon: AddressBookIcon, title: words.addPhones, note: words.flatsLeft(withoutPhone.length), action: words.add, go: () => router.push(`/flat/edit?id=${withoutPhone[0]}&fill=yes`) };
   const late = today() > `${month}-${String(dueDay).padStart(2, '0')}`;
   if (!late) return { icon: CalendarCheckIcon, title: words.unpaid(unpaid), note: words.dueBy(`${dueDay} ${monthName(month)}`) };

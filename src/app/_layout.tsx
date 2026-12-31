@@ -6,7 +6,12 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { onLoggedOut } from '@/api/client';
 import { Toast } from '@/components/Toast';
+import { Waiting } from '@/components/Waiting';
+import { text } from '@/en';
+import { openApp } from '@/openApp';
+import { showToast } from '@/toast';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -18,12 +23,22 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
+  useEffect(
+    () =>
+      onLoggedOut(() => {
+        openApp('/login');
+        showToast(text.login.again);
+      }),
+    [],
+  );
+
   if (!ready) return null;
   return (
     <>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }} />
       <Toast />
+      <Waiting />
     </>
   );
 }

@@ -3,11 +3,12 @@ import { BuildingsIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { renew } from '@/api/client';
 import { Button } from '@/components/Button';
+import { Loading } from '@/components/Loading';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
-import { openApp } from '@/openApp';
-import { loadDraft } from '@/setup/draft';
+import { firstScreen, openApp } from '@/openApp';
 import { colors, radius, space } from '@/theme';
 
 const pictures = [
@@ -16,17 +17,28 @@ const pictures = [
   require('../../../assets/pictures/send-receipt.png'),
 ];
 
-export default function Welcome() {
+// Goes straight into the app when the person is still logged in
+export default function Start() {
+  const [state, setState] = useState<'checking' | 'failed' | 'new'>('checking');
+
+  async function check() {
+    setState('checking');
+    try {
+      const session = await renew();
+      if (session) openApp(await firstScreen(session));
+      else setState('new');
+    } catch {
+      setState('failed');
+    }
+  }
+  useEffect(() => void check(), []);
+
+  return state === 'new' ? <Welcome /> : <Loading failed={state === 'failed'} retry={check} />;
+}
+
+function Welcome() {
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
-
-  // Setup was started but not finished, so continue it
-  useEffect(() => {
-    loadDraft().then(
-      (draft) => draft && openApp('/setup'),
-      () => {},
-    );
-  }, []);
 
   return (
     <View style={styles.page}>
@@ -69,7 +81,6 @@ export default function Welcome() {
       <SafeAreaView edges={['bottom']} style={styles.buttons}>
         <Button title={text.welcome.create} onPress={() => router.push('/society')} />
         <Button title={text.logIn} kind="outline" onPress={() => router.push('/login')} />
-        <Button title={text.welcome.sample} kind="link" onPress={() => openApp('/home')} />
       </SafeAreaView>
     </View>
   );

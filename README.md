@@ -1,6 +1,6 @@
 # FlatLedger mobile app
 
-Built with Expo (React Native) and TypeScript. It runs on sample data until the FlatLedger API is connected.
+Built with Expo (React Native) and TypeScript. Login, sign-up, setup, Home, flats, society details and My account use the FlatLedger API. Payments, expenses, other income, reports and committee still show sample data.
 
 ## Open it on your phone
 
@@ -15,16 +15,19 @@ If the phone cannot connect, stop it and run `npm start -- --tunnel`.
 | Folder or file | What it holds |
 |---|---|
 | `src/app` | Screens. Each file is one screen. |
-| `src/setup` | The five setup steps |
+| `src/setup` | The six setup steps |
 | `src/components` | Parts used by the screens |
 | `src/api` | The only place that gets or saves data. Each function names its API address. |
 | `src/sample` | Sample data, deleted when the API is connected |
 | `src/en.ts` | All words shown in the app |
 | `src/theme.ts` | Colours, spacing and fonts |
 
-## Connect the API
+## The API
 
-Change only the functions in `src/api`. The screens stay the same. Then delete `src/sample`.
+`src/api/client.ts` sends every call. It keeps the person logged in, and waits when the server is asleep.
+The app uses `https://flatledger-api.onrender.com`. For another server, start it with `EXPO_PUBLIC_API_URL=http://192.168.1.5:5080 npm start`.
+
+To connect the rest, change only the functions in `src/api` that still use `src/sample`. Then delete `src/sample`.
 
 ## Rules
 

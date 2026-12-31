@@ -1,4 +1,6 @@
-import { sampleFlat, sampleFlats, sampleRemoveFlat, sampleSaveFlat } from '@/sample/society';
+import { api } from '@/api/client';
+import type { ApiMonth } from '@/api/home';
+import { getBill } from '@/api/society';
 
 export type Flat = {
   id: string;
@@ -19,14 +21,88 @@ export type FlatDetails = {
   payments: { id: string; date: string; method: 'upi' | 'cash' | 'bank_transfer'; amount: number }[]; // newest first
 };
 
-// GET /flats. The API answers 404 when there are no flats yet, so treat that as an empty list.
-export const getFlats = async (): Promise<Flat[]> => sampleFlats();
+type ApiFlat = {
+  publicId: string;
+  flatNo: string;
+  ownerName?: string;
+  contactMobile?: string;
+  contactEmail?: string;
+  tenantName?: string;
+  tenantMobile?: string;
+  tenantEmail?: string;
+  maintenanceAmount: number;
+  statusName: string;
+};
 
-// GET /flats/{id}, /flats/{id}/financial-summary and /maintenance-payments/flat/{id}
-export const getFlat = async (id: string): Promise<FlatDetails> => sampleFlat(id);
+const kindOf = (status: string): Flat['lives'] => (/vacant|empty/i.test(status) ? 'empty' : /tenant|rent/i.test(status) ? 'tenant' : 'owner');
 
-// POST /flats without an id, PUT /flats with one
-export const saveFlat = async (flat: Flat): Promise<void> => sampleSaveFlat(flat);
+const toFlat = (flat: ApiFlat): Flat => ({
+  id: flat.publicId,
+  number: flat.flatNo,
+  owner: flat.ownerName ?? '',
+  phone: (flat.contactMobile ?? '').slice(-10),
+  lives: kindOf(flat.statusName),
+  tenant: flat.tenantName ?? '',
+  tenantPhone: (flat.tenantMobile ?? '').slice(-10),
+  amount: flat.maintenanceAmount,
+});
 
-// DELETE /flats/{id}. The API refuses while the flat has unpaid bills.
-export const removeFlat = async (id: string): Promise<void> => sampleRemoveFlat(id);
+const inOrder = (a: Flat, b: Flat) => a.number.localeCompare(b.number, undefined, { numeric: true });
+
+export const getFlats = async (): Promise<Flat[]> => (await api<{ flats: ApiFlat[] }>('/flats')).flats.map(toFlat).sort(inOrder);
+
+type ApiPayment = { receiptId?: string; publicId: string; paymentDate: string; paymentModeCode: string; amount: number; category?: string };
+
+export async function getFlat(id: string): Promise<FlatDetails> {
+  const [flat, month, { payments }] = await Promise.all([
+    api<ApiFlat>(`/flats/${id}`),
+    api<ApiMonth>('/maintenance-payments/month'),
+    api<{ payments: ApiPayment[] }>(`/maintenance-payments/flat/${id}`),
+  ]);
+  const now = month.flats.find((one) => one.flatPublicId === id);
+
+  // One payment can clear several bills, and the API gives a row for each. Show it once.
+  const byReceipt = new Map<string, FlatDetails['payments'][number]>();
+  for (const row of payments) {
+    const receipt = row.receiptId ?? row.publicId;
+    const amount = (byReceipt.get(receipt)?.amount ?? 0) + row.amount;
+    byReceipt.set(receipt, { id: receipt, date: row.paymentDate.slice(0, 10), method: row.paymentModeCode as 'upi', amount });
+  }
+  return {
+    flat: toFlat(flat),
+    month: month.period,
+    toPay: Math.max(0, now?.toPay ?? 0),
+    oldDues: Math.max(0, now?.oldDues ?? 0),
+    payments: [...byReceipt.values()].sort((a, b) => b.date.localeCompare(a.date)),
+  };
+}
+
+async function statusCode(lives: Flat['lives']) {
+  const { statuses } = await api<{ statuses: { code: string; displayName: string }[] }>('/flats/statuses');
+  return statuses.find((status) => kindOf(`${status.code} ${status.displayName}`) === lives)?.code;
+}
+
+// Without an id it is a new flat, and it also gets this month's bill
+export async function saveFlat(flat: Flat): Promise<void> {
+  const details = {
+    flatNo: flat.number,
+    ownerName: flat.owner,
+    contactMobile: flat.phone,
+    tenantName: flat.tenant,
+    tenantMobile: flat.tenantPhone,
+    maintenanceAmount: flat.amount || (await getBill()).amount, // empty means the usual amount
+    statusCode: await statusCode(flat.lives),
+  };
+  if (flat.id) {
+    // The emails are changed only on the website, so send them back as they are
+    const { contactEmail, tenantEmail } = await api<ApiFlat>(`/flats/${flat.id}`);
+    await api('/flats', { method: 'PUT', body: { publicId: flat.id, contactEmail, tenantEmail: flat.lives === 'tenant' ? tenantEmail : '', ...details } });
+    return;
+  }
+  const { publicId } = await api<ApiFlat>('/flats', { method: 'POST', body: details });
+  // The flat is saved even if this fails, and the next monthly billing makes the bill
+  await api('/billing/generate-for-flat', { method: 'POST', body: { flatPublicId: publicId } }).catch(() => {});
+}
+
+// The API refuses while the flat has unpaid bills
+export const removeFlat = (id: string) => api<void>(`/flats/${id}`, { method: 'DELETE' });

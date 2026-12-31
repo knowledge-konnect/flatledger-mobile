@@ -1,17 +1,21 @@
 import { AmountInput } from '@/components/AmountInput';
 import { Button } from '@/components/Button';
+import { today } from '@/dates';
 import { text } from '@/en';
+import { day } from '@/format';
 import { type StepProps, StepScreen } from '@/setup/StepScreen';
 
 const words = text.setup.money;
 
 export function MoneyStep({ draft, change, next, back }: StepProps) {
+  const isToday = draft.firstDay === today();
+  const title = isToday ? words.titleToday : words.title(day(draft.firstDay));
   return (
     <StepScreen
-      step={3}
+      step="money"
       back={back}
-      title={words.title}
-      body={words.body}
+      title={title}
+      body={isToday ? words.bodyToday : words.body}
       footer={
         <>
           <Button title={text.next} disabled={draft.money === null} onPress={next} />
@@ -19,7 +23,7 @@ export function MoneyStep({ draft, change, next, back }: StepProps) {
         </>
       }
     >
-      <AmountInput label={words.title} value={draft.money} onChange={(money) => change({ money })} />
+      <AmountInput label={title} value={draft.money} onChange={(money) => change({ money })} />
     </StepScreen>
   );
 }

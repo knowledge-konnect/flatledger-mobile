@@ -6,9 +6,9 @@ import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { colors, fonts, radius, space } from '@/theme';
 
-type Props = TextInputProps & { label: string; error?: string; password?: boolean };
+type Props = TextInputProps & { label: string; error?: string; hint?: string; password?: boolean };
 
-export function Field({ label, error, password = false, ...props }: Props) {
+export function Field({ label, error, hint, password = false, ...props }: Props) {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(password);
   const borderColor = error ? colors.red : focused ? colors.green : colors.fieldBorder;
@@ -34,9 +34,9 @@ export function Field({ label, error, password = false, ...props }: Props) {
           />
         )}
       </View>
-      {error && (
-        <Text size="small" color={colors.red} accessibilityLiveRegion="polite">
-          {error}
+      {(error ?? hint) && (
+        <Text size="small" color={error ? colors.red : colors.muted} accessibilityLiveRegion="polite">
+          {error ?? hint}
         </Text>
       )}
     </View>

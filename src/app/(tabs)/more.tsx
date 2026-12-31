@@ -6,6 +6,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
+import { openApp } from '@/openApp';
 import { colors, radius, space } from '@/theme';
 
 const words = text.more;
@@ -41,7 +42,7 @@ function Row({ link: { title, note, icon: Icon, href }, first }: { link: Link; f
 }
 
 export default function More() {
-  const leave = () => logOut().finally(() => router.replace('/'));
+  const leave = () => logOut().finally(() => openApp('/'));
   return (
     <Screen inTabs header={<TopBar tab title={text.tabs.more} />}>
       {[society, settings].map((links) => (

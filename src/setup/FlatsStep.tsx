@@ -14,11 +14,15 @@ import { colors, radius, space } from '@/theme';
 const words = text.setup.flats;
 const styleOptions = (['101', '1A', '1'] as NumberStyle[]).map((value) => ({ value, title: words.style[value] }));
 
+const mostFlats = 50; // the biggest plan
+
 export function FlatsStep({ draft, change, next, back }: StepProps) {
   const [typed, setTyped] = useState('');
   const flats = flatNumbers(draft);
   const extra = typed.trim().toUpperCase();
   const exists = flats.includes(extra);
+  const tooMany = flats.length > mostFlats;
+  const isNew = !draft.saved.length;
 
   // New numbers are made, so earlier removals no longer apply
   const reshape = (changes: Partial<Draft>) => change({ ...changes, removed: [] });
@@ -38,13 +42,22 @@ export function FlatsStep({ draft, change, next, back }: StepProps) {
 
   return (
     <StepScreen
-      step={2}
+      step="flats"
       back={back}
       title={words.title}
       body={words.body}
-      footer={<Button title={words.next(flats.length)} disabled={!flats.length || exists} onPress={next} />}
+      footer={
+        <>
+          {tooMany && (
+            <Text color={colors.red} style={{ textAlign: 'center' }}>
+              {words.tooMany(mostFlats)}
+            </Text>
+          )}
+          <Button title={words.next(flats.length)} disabled={!flats.length || exists || tooMany} onPress={next} />
+        </>
+      }
     >
-      <Card>
+      {isNew && <Card>
         <Stepper label={words.floors} value={draft.floors} max={15} onChange={(floors) => reshape({ floors })} />
         <Stepper label={words.perFloor} value={draft.perFloor} max={12} onChange={(perFloor) => reshape({ perFloor })} />
         <View style={styles.ground}>
@@ -59,16 +72,27 @@ export function FlatsStep({ draft, change, next, back }: StepProps) {
             thumbColor={colors.white}
           />
         </View>
-      </Card>
-      <Choices label={words.numbers} options={styleOptions} value={draft.style} onChange={(style) => reshape({ style })} />
+      </Card>}
+      {isNew && <Choices label={words.numbers} options={styleOptions} value={draft.style} onChange={(style) => reshape({ style })} />}
       <View style={{ gap: space.m }}>
         <View>
           <Text size="strong">{words.yours(flats.length)}</Text>
           <Text size="small" color={colors.muted}>
-            {words.tapToRemove}
+            {isNew ? words.tapToRemove : words.alreadySaved}
           </Text>
         </View>
-        {allFloors(draft).map((row) => (
+        {!isNew && (
+          <View style={styles.chips}>
+            {draft.saved.map((flat) => (
+              <View key={flat} style={[styles.chip, styles.on]}>
+                <Text size="strong" color={colors.green}>
+                  {flat}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {isNew && allFloors(draft).map((row) => (
           <View key={row.floor} style={{ gap: space.xs }}>
             <Text size="small" color={colors.muted}>
               {row.floor ? words.floor(row.floor) : words.groundFloor}

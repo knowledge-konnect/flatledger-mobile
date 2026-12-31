@@ -5,10 +5,8 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
-import type { Draft } from '@/setup/draft';
+import { type Draft, type StepName, steps } from '@/setup/draft';
 import { colors, space } from '@/theme';
-
-export const lastStep = 5;
 
 export type StepProps = {
   draft: Draft;
@@ -17,21 +15,22 @@ export type StepProps = {
   back?: () => void;
 };
 
-type Props = PropsWithChildren<{ step: number; back?: () => void; title: string; body: string; footer: ReactNode }>;
+type Props = PropsWithChildren<{ step: StepName; back?: () => void; title: string; body: string; footer: ReactNode }>;
 
 export function StepScreen({ step, back, title, body, footer, children }: Props) {
+  const at = steps.indexOf(step) + 1;
   return (
     <Screen
       header={
         <View style={styles.header}>
           {back ? <IconButton icon={ArrowLeftIcon} label={text.back} onPress={back} /> : <View style={styles.gap} />}
           <View style={styles.bars}>
-            {Array.from({ length: lastStep }, (_, i) => (
-              <View key={i} style={[styles.bar, i < step && styles.done]} />
+            {Array.from({ length: steps.length }, (_, i) => (
+              <View key={i} style={[styles.bar, i < at && styles.done]} />
             ))}
           </View>
           <Text size="small" color={colors.muted}>
-            {text.setup.step(step, lastStep)}
+            {text.setup.step(at, steps.length)}
           </Text>
         </View>
       }

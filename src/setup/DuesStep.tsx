@@ -4,7 +4,8 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
-import { rupees } from '@/format';
+import { isFirst } from '@/dates';
+import { monthName, rupees } from '@/format';
 import { flatNumbers, toSetup } from '@/setup/draft';
 import { type StepProps, StepScreen } from '@/setup/StepScreen';
 import { colors } from '@/theme';
@@ -15,10 +16,10 @@ export function DuesStep({ draft, change, next, back }: StepProps) {
   const total = toSetup(draft).oldDues.reduce((sum, due) => sum + due.amount, 0);
   return (
     <StepScreen
-      step={4}
+      step="dues"
       back={back}
       title={words.title}
-      body={words.body(text.months[new Date().getMonth()])}
+      body={isFirst(draft.firstDay) ? words.body(monthName(draft.firstDay)) : words.bodyToday}
       footer={<Button title={total ? words.next(rupees(total)) : words.none} kind={total ? 'main' : 'outline'} onPress={next} />}
     >
       <Card>

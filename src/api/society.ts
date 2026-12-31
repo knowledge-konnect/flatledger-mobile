@@ -1,16 +1,26 @@
-import { sampleBill, sampleSaveBill, sampleSaveSociety, sampleSociety } from '@/sample/society';
+import { api } from '@/api/client';
 
-export type Society = { name: string; address: string; firstDay: string };
+export type Society = { name: string; address: string; firstDay: string }; // the API refuses payments and expenses before firstDay
 export type Bill = { amount: number; dueDay: number }; // dueDay is 1 to 28
 
-// GET /societies/{id}. firstDay is onboardingDate: the API refuses payments and expenses before it.
-export const getSociety = async (): Promise<Society> => sampleSociety();
+type SavedBill = { defaultMonthlyCharge: number; dueDayOfMonth: number; lateFeePerMonth: number; gracePeriodDays: number };
 
-// PUT /societies/{id}
-export const saveSociety = async (society: Pick<Society, 'name' | 'address'>): Promise<void> => sampleSaveSociety(society);
+export async function getSociety(): Promise<Society> {
+  const saved = await api<{ name: string; address?: string; onboardingDate: string }>('/societies/{society}');
+  return { name: saved.name, address: saved.address ?? '', firstDay: saved.onboardingDate };
+}
 
-// GET /societies/{id}/maintenance-config
-export const getBill = async (): Promise<Bill> => sampleBill();
+export const saveSociety = (details: Pick<Society, 'name' | 'address'>) => api<void>('/societies/{society}', { method: 'PUT', body: details });
 
-// PUT /societies/{id}/maintenance-config. Bills already made do not change.
-export const saveBill = async (bill: Bill): Promise<void> => sampleSaveBill(bill);
+const billPath = '/societies/{society}/maintenance-config';
+
+export async function getBill(): Promise<Bill> {
+  const saved = await api<SavedBill>(billPath);
+  return { amount: saved.defaultMonthlyCharge, dueDay: saved.dueDayOfMonth };
+}
+
+// Bills already made do not change. Late fee settings from the website stay as they are.
+export async function saveBill({ amount, dueDay }: Bill) {
+  const saved = await api<SavedBill>(billPath);
+  await api(billPath, { method: 'PUT', body: { ...saved, defaultMonthlyCharge: amount, dueDayOfMonth: dueDay } });
+}

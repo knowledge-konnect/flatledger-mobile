@@ -1,12 +1,10 @@
 import type { Expense, MonthExpenses } from '@/api/expenses';
-import type { Flat, FlatDetails } from '@/api/flats';
-import type { Home } from '@/api/home';
+import type { Flat } from '@/api/flats';
 import type { IncomeType, MonthIncome, NewIncome } from '@/api/income';
 import type { Maintenance, MonthFlat } from '@/api/maintenance';
 import type { NewPayment, Receipt } from '@/api/payments';
 import type { Report } from '@/api/report';
-import type { Setup } from '@/api/setup';
-import type { Bill, Society as SocietyInfo } from '@/api/society';
+import type { Bill } from '@/api/society';
 import { addDays, today } from '@/dates';
 
 // Stands in for the FlatLedger API. Delete this folder when the API is connected.
@@ -62,32 +60,6 @@ function demo(): Society {
 }
 
 let society = demo();
-let signedUp = { name: 'Your society', address: '' };
-
-export function nameSociety(name: string, address: string) {
-  signedUp = { name, address };
-}
-
-export function resetSociety() {
-  society = demo();
-}
-
-export function startSociety(setup: Setup) {
-  const flats = setup.flats.map((number) => newFlat(number, setup.monthlyAmount));
-  society = {
-    ...signedUp,
-    bill: { amount: setup.monthlyAmount, dueDay: setup.dueDay },
-    billed: billAll(flats),
-    months: [today().slice(0, 7)],
-    flats,
-    oldDues: Object.fromEntries(setup.oldDues.map((due) => [due.flat, due.amount])),
-    payments: [],
-    expenses: [],
-    firstDay: today(),
-    startMoney: setup.moneyToday,
-  };
-}
-
 const thisMonth = () => society.months[society.months.length - 1];
 const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
 
@@ -117,25 +89,6 @@ function monthFlat(flat: Flat, month: string): MonthFlat {
   return { id, number, owner, phone, tenant, tenantPhone, paid, oldDues, toPay, state: !toPay ? 'paid' : paid ? 'partPaid' : 'due', paidOn: last?.date, receipt: last?.id };
 }
 
-export const sampleFlats = () => society.flats;
-
-export function sampleFlat(id: string): FlatDetails {
-  const flat = find(society.flats, id);
-  const { toPay, oldDues } = monthFlat(flat, thisMonth());
-  return { flat, month: thisMonth(), toPay, oldDues, payments: maintenanceOf(id).reverse() };
-}
-
-export function sampleSaveFlat(flat: Flat) {
-  const amount = flat.amount || society.bill.amount;
-  if (flat.id) society.flats = society.flats.map((old) => (old.id === flat.id ? { ...flat, amount } : old));
-  else society.flats = [...society.flats, { ...flat, id: flat.number, amount }];
-}
-
-export function sampleRemoveFlat(id: string) {
-  if (sampleFlat(id).toPay) throw new Error('Has unpaid bills');
-  society.flats = society.flats.filter((flat) => flat.id !== id);
-}
-
 const savedKeys: Record<string, string> = {};
 
 function add(payment: Payment, key: string) {
@@ -146,7 +99,7 @@ function add(payment: Payment, key: string) {
 
 export function samplePay(payment: NewPayment, key: string) {
   if (savedKeys[key]) return savedKeys[key];
-  const { oldDues } = sampleFlat(payment.flat);
+  const { oldDues } = monthFlat(find(society.flats, payment.flat), thisMonth());
   const id = `new-${key}`;
   return add({ ...payment, id, kind: 'maintenance', month: thisMonth(), oldDues: Math.min(oldDues, payment.amount) }, key);
 }
@@ -193,19 +146,6 @@ export function sampleRemoveExpense(id: string) {
   society.expenses = society.expenses.filter((expense) => expense.id !== id);
 }
 
-export const sampleSociety = (): SocietyInfo => ({ name: society.name, address: society.address, firstDay: society.firstDay });
-
-export function sampleSaveSociety(details: Pick<SocietyInfo, 'name' | 'address'>) {
-  society = { ...society, ...details };
-}
-
-export const sampleBill = () => society.bill;
-
-export function sampleSaveBill(bill: Bill) {
-  const old = society.bill.amount;
-  society = { ...society, bill, flats: society.flats.map((flat) => (flat.amount === old ? { ...flat, amount: bill.amount } : flat)) };
-}
-
 export function sampleMaintenance(asked?: string): Maintenance {
   const at = around(asked);
   const flats = society.flats.map((flat) => monthFlat(flat, at.month));
@@ -236,10 +176,4 @@ export function sampleReport(asked?: string): Report {
     flatsPaid: flats.length - toPay.length,
     toPay: toPay.map(({ id, number, owner, toPay: amount }) => ({ id, number, owner, amount })),
   };
-}
-
-export function sampleHome(): Home {
-  const { society: name, month, billed, received } = sampleMaintenance();
-  const { flats, flatsPaid, toPay, left, spent, otherIncome } = sampleReport();
-  return { society: name, month, billed, received, flats, flatsPaid, due: total(toPay), dueDay: society.bill.dueDay, withoutPhone: society.flats.filter((flat) => !flat.phone && !flat.tenantPhone).map((flat) => flat.id), moneyLeft: left, spent, expenses: sampleExpenses().expenses.length, otherIncome };
 }

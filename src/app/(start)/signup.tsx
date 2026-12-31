@@ -25,7 +25,7 @@ export default function Signup() {
   function submit() {
     setTried(true);
     if (!name.trim() || !isEmail(email) || !isStrongPassword(password)) return;
-    saving.run(() => signUp({ society, address, name: name.trim(), email: email.trim(), password }), () => openApp('/setup'));
+    saving.run(() => signUp({ society, address, name: name.trim(), email: email.trim(), password }), () => openApp('/setup'), text.signup.failed);
   }
 
   return (
@@ -64,7 +64,7 @@ export default function Signup() {
       />
       <Field
         label={text.password}
-        placeholder={text.signup.passwordHint}
+        hint={text.errors.newPassword}
         password
         value={password}
         onChangeText={setPassword}

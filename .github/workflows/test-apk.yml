@@ -7,6 +7,7 @@ on:
   push:
     branches: [develop]
     paths-ignore: ['**.md']
+  workflow_dispatch: # the Run workflow button on GitHub, once this file is also on main
 
 permissions:
   contents: write # to put the APK on the release page

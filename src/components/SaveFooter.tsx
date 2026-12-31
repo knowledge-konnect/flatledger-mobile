@@ -4,9 +4,10 @@ import { Text } from '@/components/Text';
 import { colors, space } from '@/theme';
 import type { Saving } from '@/useSave';
 
-type Props = { saving: Saving; title: string; disabled?: boolean; onPress: () => void };
+type Props = { saving: Saving; title: string; missing?: string | false; onPress: () => void };
 
-export function SaveFooter({ saving, title, disabled, onPress }: Props) {
+// missing says what is not filled in yet, in place of the title
+export function SaveFooter({ saving, title, missing, onPress }: Props) {
   return (
     <View style={{ gap: space.s }}>
       {saving.problem !== '' && (
@@ -14,7 +15,7 @@ export function SaveFooter({ saving, title, disabled, onPress }: Props) {
           {saving.problem}
         </Text>
       )}
-      <Button title={title} disabled={disabled} busy={saving.busy} onPress={onPress} />
+      <Button title={missing || title} disabled={!!missing} busy={saving.busy} onPress={onPress} />
     </View>
   );
 }

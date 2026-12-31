@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { IconButton } from '@/components/IconButton';
 import { Loading } from '@/components/Loading';
+import { NextFlat } from '@/components/NextFlat';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
@@ -55,7 +56,8 @@ export default function ReceiptScreen() {
             </Text>
           )}
           {flat && <WhatsAppButton title={words.send} flat={flat} message={(name) => message(receipt, name)} />}
-          {saved ? <Button title={words.done} kind="outline" onPress={close} /> : canEdit() && <ConfirmButton title={isIncome ? words.removeIncome : words.remove} question={flat && !isIncome ? words.sure(flat.number, rupees(receipt.amount)) : words.sureIncome} onConfirm={undo} />}
+          {saved && flat && !isIncome && <NextFlat after={flat.id} />}
+          {saved ? <Button title={words.done} kind="link" onPress={close} /> : canEdit() && <ConfirmButton title={isIncome ? words.removeIncome : words.remove} question={flat && !isIncome ? words.sure(flat.number, rupees(receipt.amount)) : words.sureIncome} onConfirm={undo} />}
         </View>
       }
     >

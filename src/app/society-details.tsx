@@ -19,7 +19,7 @@ export default function SocietyDetails() {
   const { name, address } = { ...data, ...changes };
   const save = () => saving.run(() => saveSociety({ name: name.trim(), address: address.trim() }), savedAndBack);
   return (
-    <Screen header={<TopBar title={text.more.society.title} />} footer={<SaveFooter saving={saving} title={text.save} disabled={!name.trim() || !address.trim()} onPress={save} />}>
+    <Screen header={<TopBar title={text.more.society.title} />} footer={<SaveFooter saving={saving} title={text.save} missing={!name.trim() ? text.society.needName : !address.trim() && text.society.needAddress} onPress={save} />}>
       <LeaveGuard when={Object.keys(changes).length > 0 && !saving.busy} />
       <Field label={text.society.name} value={name} onChangeText={(value) => setChanges({ ...changes, name: value })} maxLength={40} autoCapitalize="words" />
       <Field label={text.society.address} value={address} onChangeText={(value) => setChanges({ ...changes, address: value })} maxLength={200} autoCapitalize="words" />

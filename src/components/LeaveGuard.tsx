@@ -7,7 +7,7 @@ import { text } from '@/en';
 import { space } from '@/theme';
 
 // Asks before Back throws away what was typed
-export function LeaveGuard({ when }: { when: boolean }) {
+export function LeaveGuard({ when, onLeave }: { when: boolean; onLeave?: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [leave, setLeave] = useState<() => void>();
   usePreventRemove(when && !leaving, ({ repeat }) => setLeave(() => repeat));
@@ -23,6 +23,7 @@ export function LeaveGuard({ when }: { when: boolean }) {
           onPress={() => {
             setLeaving(true);
             stay();
+            onLeave?.();
             leave?.();
           }}
         />

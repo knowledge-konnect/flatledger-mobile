@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { signUp } from '@/api/account';
 import { isEmail, isStrongPassword } from '@/checks';
 import { BackButton } from '@/components/BackButton';
 import { Button } from '@/components/Button';
-import { Field } from '@/components/Field';
+import { Field, type FieldRef } from '@/components/Field';
 import { SaveFooter } from '@/components/SaveFooter';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -16,6 +16,8 @@ import { useSave } from '@/useSave';
 
 export default function Signup() {
   const { society = '', address = '' } = useLocalSearchParams<{ society: string; address: string }>();
+  const emailField = useRef<FieldRef>(null);
+  const passwordField = useRef<FieldRef>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,6 +48,7 @@ export default function Signup() {
       </View>
       <Field
         label={text.signup.name}
+        next={emailField}
         value={name}
         onChangeText={setName}
         error={tried && !name.trim() ? text.errors.name : undefined}
@@ -53,7 +56,9 @@ export default function Signup() {
         autoComplete="name"
       />
       <Field
+        ref={emailField}
         label={text.email}
+        next={passwordField}
         placeholder={text.emailExample}
         value={email}
         onChangeText={setEmail}
@@ -63,6 +68,7 @@ export default function Signup() {
         autoComplete="email"
       />
       <Field
+        ref={passwordField}
         label={text.password}
         hint={text.errors.newPassword}
         password

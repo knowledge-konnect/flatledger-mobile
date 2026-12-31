@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Linking } from 'react-native';
 import { logIn } from '@/api/account';
 import { Button } from '@/components/Button';
-import { Field } from '@/components/Field';
+import { Field, type FieldRef } from '@/components/Field';
 import { PictureScreen } from '@/components/PictureScreen';
 import { SaveFooter } from '@/components/SaveFooter';
 import { Text } from '@/components/Text';
@@ -12,6 +12,7 @@ import { firstScreen, openApp } from '@/openApp';
 import { useSave } from '@/useSave';
 
 export default function Login() {
+  const passwordField = useRef<FieldRef>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [tried, setTried] = useState(false);
@@ -38,6 +39,7 @@ export default function Login() {
       </Text>
       <Field
         label={text.login.email}
+        next={passwordField}
         value={email}
         onChangeText={setEmail}
         error={tried && !email.trim() ? text.errors.login : undefined}
@@ -46,6 +48,7 @@ export default function Login() {
         autoComplete="email"
       />
       <Field
+        ref={passwordField}
         label={text.password}
         password
         value={password}

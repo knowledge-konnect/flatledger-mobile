@@ -2,10 +2,10 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { colors, fonts, radius } from '@/theme';
 
-type Props = { label: string; value: number | null; onChange: (value: number | null) => void; small?: boolean };
+type Props = { label: string; value: number | null; onChange: (value: number | null) => void; small?: boolean; autoFocus?: boolean };
 
 // Rupee box: whole rupees only, so 1,250.50 becomes 1,250 when it is changed. Accepts digits only and shows 1,63,000. Empty gives null, not zero.
-export function AmountInput({ label, value, onChange, small = false }: Props) {
+export function AmountInput({ label, value, onChange, small = false, autoFocus }: Props) {
   const type = (typed: string) => {
     const digits = typed.split('.')[0].replace(/\D/g, '').slice(0, 8);
     onChange(digits ? Number(digits) : null);
@@ -23,6 +23,7 @@ export function AmountInput({ label, value, onChange, small = false }: Props) {
         placeholder="0"
         placeholderTextColor={colors.fieldBorder}
         keyboardType="number-pad"
+        autoFocus={autoFocus}
         style={[styles.input, small ? styles.smallInput : styles.bigInput]}
       />
     </View>

@@ -25,7 +25,7 @@ export default function MonthlyBill() {
   const bill = { ...data, ...changes };
   const days = [...new Set([...dueDays, data.dueDay])].sort((a, b) => a - b); // the website allows any day up to 28
   return (
-    <Screen header={<TopBar title={words.title} />} footer={<SaveFooter saving={saving} title={text.save} disabled={!bill.amount} onPress={() => saving.run(() => saveBill(bill), savedAndBack)} />}>
+    <Screen header={<TopBar title={words.title} />} footer={<SaveFooter saving={saving} title={text.save} missing={!bill.amount && text.needAmount} onPress={() => saving.run(() => saveBill(bill), savedAndBack)} />}>
       <LeaveGuard when={Object.keys(changes).length > 0 && !saving.busy} />
       <AmountInput label={words.title} value={bill.amount || null} onChange={(amount) => setChanges({ ...changes, amount: amount ?? 0 })} />
       <Text color={colors.muted}>{words.note}</Text>

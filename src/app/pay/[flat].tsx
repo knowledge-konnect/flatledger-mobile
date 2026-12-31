@@ -41,7 +41,7 @@ export default function Pay() {
   const save = () => (more ? setExtra(words.askExtra(rupees(more))) : send());
 
   return (
-    <Screen header={<TopBar title={[text.flat(flat.number), flat.owner].filter(Boolean).join(', ')} />} footer={<SaveFooter saving={saving} title={words.save} disabled={!amount} onPress={save} />}>
+    <Screen header={<TopBar title={[text.flat(flat.number), flat.owner].filter(Boolean).join(', ')} />} footer={<SaveFooter saving={saving} title={words.save} missing={!amount && text.needAmount} onPress={save} />}>
       <LeaveGuard when={typed !== undefined && !saving.busy} />
       <Text color={colors.muted}>{[thisMonth > 0 && words.forMonth(rupees(thisMonth), monthName(month)), oldDues > 0 && words.forOldDues(rupees(oldDues))].filter(Boolean).join(' + ')}</Text>
       <View style={{ gap: space.s }}>

@@ -25,7 +25,7 @@ export default function Account() {
   if (!me || failed) return <Loading failed={failed} retry={load} />;
   const phone = typed ?? me.phone;
   return (
-    <Screen header={<TopBar title={text.more.account.title} />} footer={<SaveFooter saving={saving} title={text.save} disabled={!isPhone(phone)} onPress={() => saving.run(() => savePhone(phone), savedAndBack)} />}>
+    <Screen header={<TopBar title={text.more.account.title} />} footer={<SaveFooter saving={saving} title={text.save} missing={!isPhone(phone) && text.errors.phone} onPress={() => saving.run(() => savePhone(phone), savedAndBack)} />}>
       <LeaveGuard when={typed !== undefined && !saving.busy} />
       <Card>
         <Text size="heading">{me.name}</Text>

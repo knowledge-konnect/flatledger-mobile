@@ -1,6 +1,6 @@
 import { XIcon } from '@/icons';
 import type { PropsWithChildren } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
 import { Text } from '@/components/Text';
@@ -11,7 +11,7 @@ import { colors, maxWidth, radius, space } from '@/theme';
 export function Sheet({ title, open, close, children }: PropsWithChildren<{ title: string; open: boolean; close: () => void }>) {
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
-      <View style={styles.shade}>
+      <KeyboardAvoidingView behavior="padding" style={styles.shade}>
         <Pressable accessibilityLabel={text.close} onPress={close} style={StyleSheet.absoluteFill} />
         <SafeAreaView edges={['bottom']} style={styles.sheet}>
           <View style={styles.top}>
@@ -22,7 +22,7 @@ export function Sheet({ title, open, close, children }: PropsWithChildren<{ titl
           </View>
           {children}
         </SafeAreaView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -1,45 +1,49 @@
-import { CalendarBlankIcon } from '@/icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard } from 'react-native';
 import { getSociety } from '@/api/society';
 import { Calendar } from '@/components/Calendar';
+import { Choices } from '@/components/Choices';
 import { Sheet } from '@/components/Sheet';
-import { Text } from '@/components/Text';
-import { today } from '@/dates';
+import { addDays, today } from '@/dates';
 import { text } from '@/en';
-import { fullDay } from '@/format';
-import { colors, radius, space } from '@/theme';
+import { day, fullDay } from '@/format';
 import { useLoad } from '@/useLoad';
 
-// Today or an earlier day, but not before the society joined FlatLedger
+// Today, yesterday or an earlier day, but not before the society joined FlatLedger
 export function DayPicker({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   const { data: society } = useLoad(getSociety);
   const [open, setOpen] = useState(false);
-  const shown = value === today() ? text.today(fullDay(value)) : fullDay(value);
+  const first = society?.firstDay ?? today();
+  const yesterday = addDays(today(), -1);
+  const quick = [today(), yesterday];
+  const options = [
+    { value: today(), title: text.todayOnly },
+    ...(yesterday >= first ? [{ value: yesterday, title: text.yesterday }] : []),
+    ...(first < yesterday ? [{ value: 'other', title: quick.includes(value) ? text.otherDay : value.slice(0, 4) === today().slice(0, 4) ? day(value) : fullDay(value) }] : []),
+  ];
   return (
-    <View style={{ gap: space.s }}>
-      <Text size="strong">{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${shown}`} onPress={() => setOpen(true)} style={styles.box}>
-        <Text size="strong" style={{ flex: 1 }}>
-          {shown}
-        </Text>
-        <CalendarBlankIcon size={24} color={colors.green} />
-      </Pressable>
+    <>
+      <Choices
+        label={label}
+        options={options}
+        value={quick.includes(value) ? value : 'other'}
+        onChange={(chosen) => {
+          Keyboard.dismiss();
+          if (chosen === 'other') setOpen(true);
+          else onChange(chosen);
+        }}
+      />
       <Sheet title={label} open={open} close={() => setOpen(false)}>
         <Calendar
           value={value}
-          first={society?.firstDay ?? today()}
+          first={first}
           last={today()}
-          onChange={(day) => {
-            onChange(day);
+          onChange={(chosen) => {
+            onChange(chosen);
             setOpen(false);
           }}
         />
       </Sheet>
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  box: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: 16, borderWidth: 1.5, borderColor: colors.fieldBorder, borderRadius: radius.m, backgroundColor: colors.card },
-});

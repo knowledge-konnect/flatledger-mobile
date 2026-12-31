@@ -14,6 +14,8 @@ If the phone cannot connect, stop it and run `npm start -- --tunnel`.
 
 Each push to `develop` builds an app. Download `FlatLedger-test.apk` on the phone from [the test app page](https://github.com/knowledge-konnect/flatledger-mobile/releases/tag/test-app). It is for testing only, not for the Play Store.
 
+If GitHub cannot build, use [codemagic.io](https://codemagic.io): open this app, press Start new build and choose `develop`. The APK is under Artifacts.
+
 ## Where things go
 
 | Folder or file | What it holds |

@@ -17,6 +17,7 @@ export function AmountInput({ label, value, onChange, small = false }: Props) {
       </Text>
       <TextInput
         accessibilityLabel={label}
+        maxFontSizeMultiplier={1.15}
         value={value === null ? '' : value.toLocaleString('en-IN')}
         onChangeText={type}
         placeholder="0"

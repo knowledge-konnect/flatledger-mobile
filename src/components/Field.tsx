@@ -2,7 +2,7 @@ import { EyeIcon, EyeSlashIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { IconButton } from '@/components/IconButton';
-import { Text } from '@/components/Text';
+import { maxGrow, Text } from '@/components/Text';
 import { text } from '@/en';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -18,6 +18,7 @@ export function Field({ label, error, hint, password = false, ...props }: Props)
       <View style={[styles.box, { borderColor }]}>
         <TextInput
           accessibilityLabel={label}
+          maxFontSizeMultiplier={maxGrow}
           placeholderTextColor={colors.fieldBorder}
           {...props}
           secureTextEntry={hidden}

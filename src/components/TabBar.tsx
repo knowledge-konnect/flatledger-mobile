@@ -42,6 +42,6 @@ export function TabBar() {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs, backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
-  tab: { flex: 1, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  tab: { flexGrow: 1, minHeight: 72, alignItems: 'center', justifyContent: 'center', gap: 2 },
   add: { width: 56, height: 56, marginHorizontal: space.xs, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green },
 });

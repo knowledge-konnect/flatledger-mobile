@@ -9,7 +9,7 @@ import { Loading } from '@/components/Loading';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { firstScreen, openApp } from '@/openApp';
-import { colors, radius, space } from '@/theme';
+import { colors, maxWidth, radius, space } from '@/theme';
 
 const pictures = [
   require('../../../assets/pictures/who-paid.png'),
@@ -37,7 +37,7 @@ export default function Start() {
 }
 
 function Welcome() {
-  const { width } = useWindowDimensions();
+  const width = Math.min(useWindowDimensions().width, maxWidth);
   const [page, setPage] = useState(0);
 
   return (

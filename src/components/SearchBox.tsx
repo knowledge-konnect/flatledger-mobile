@@ -1,5 +1,6 @@
 import { MagnifyingGlassIcon } from 'phosphor-react-native';
 import { TextInput, View } from 'react-native';
+import { maxGrow } from '@/components/Text';
 import { text } from '@/en';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -11,6 +12,7 @@ export function SearchBox({ value, onChange, autoFocus = false }: { value: strin
       <MagnifyingGlassIcon size={22} color={colors.muted} />
       <TextInput
         accessibilityLabel={text.search}
+        maxFontSizeMultiplier={maxGrow}
         placeholder={text.search}
         placeholderTextColor={colors.fieldBorder}
         value={value}

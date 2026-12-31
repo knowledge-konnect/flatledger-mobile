@@ -12,7 +12,7 @@ export function MonthSwitcher({ at, onChange }: Props) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -space.m }}>
       <IconButton icon={CaretLeftIcon} label={text.earlierMonth} disabled={!at.earlier} onPress={() => onChange(at.earlier)} />
-      <Text size="strong">{shortMonthYear(at.month)}</Text>
+      <Text size="strong" maxFontSizeMultiplier={1.1}>{shortMonthYear(at.month)}</Text>
       <IconButton icon={CaretRightIcon} label={text.laterMonth} disabled={!at.later} onPress={() => onChange(at.later)} />
     </View>
   );

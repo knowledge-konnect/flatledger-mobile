@@ -38,7 +38,7 @@ export default function ShareMonth() {
 
   const line = (name: string, value: string) => (
     <View style={styles.row}>
-      <Text>{name}</Text>
+      <Text style={styles.name}>{name}</Text>
       <Text size="strong">{value}</Text>
     </View>
   );
@@ -70,7 +70,7 @@ export default function ShareMonth() {
           {line(words.received, `+ ${rupees(maintenance + otherIncome)}`)}
           {line(text.report.spent, `− ${rupees(spent)}`)}
           <View style={styles.left}>
-            <Text size="strong" color={colors.white}>
+            <Text size="strong" color={colors.white} style={styles.name}>
               {text.report.left}
             </Text>
             <Text size="amount" color={colors.white}>
@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
   picture: { paddingHorizontal: 16, paddingTop: 16, backgroundColor: colors.mint },
   image: { width: '100%', height: 140 },
   numbers: { gap: space.s, padding: 16 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  left: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: space.m, borderRadius: radius.m, backgroundColor: colors.deepGreen },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.m },
+  name: { flexShrink: 1 },
+  left: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m, paddingHorizontal: 16, paddingVertical: space.m, borderRadius: radius.m, backgroundColor: colors.deepGreen },
 });

@@ -24,6 +24,8 @@ export const status = {
 
 export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 32 };
 
+export const maxWidth = 600; // on a tablet the screens stay in the middle
+
 export const radius = { s: 8, m: 14, l: 20 };
 
 export const fonts = {

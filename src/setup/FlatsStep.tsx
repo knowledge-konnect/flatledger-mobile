@@ -109,7 +109,7 @@ export function FlatsStep({ draft, change, next, back }: StepProps) {
 }
 
 const styles = StyleSheet.create({
-  ground: { minHeight: 48, flexDirection: 'row', alignItems: 'center' },
+  ground: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.s },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   chip: { minWidth: 62, minHeight: 48, paddingHorizontal: space.s, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderRadius: radius.s },
   on: { borderColor: colors.green, backgroundColor: colors.mint },

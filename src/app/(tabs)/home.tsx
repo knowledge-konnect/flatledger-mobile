@@ -24,7 +24,7 @@ export default function Home() {
   return (
     <Screen inTabs>
       <View style={styles.row}>
-        <View style={styles.fill}>
+        <View style={styles.name}>
           <Text size="heading" accessibilityRole="header">
             {home.society}
           </Text>
@@ -62,7 +62,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.m },
+  name: { flexGrow: 1, flexShrink: 1, flexBasis: 150 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
   tiles: { flexDirection: 'row', gap: space.m },
 });

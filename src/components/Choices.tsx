@@ -27,6 +27,6 @@ export function Choices<T extends string | number>({ label, options, value, onCh
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
-  option: { flexGrow: 1, flexBasis: '30%', minHeight: 52, padding: space.xs, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.card },
+  option: { flexGrow: 1, minWidth: '30%', minHeight: 52, paddingHorizontal: space.m, paddingVertical: space.xs, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.card },
   on: { borderColor: colors.green, backgroundColor: colors.mint },
 });

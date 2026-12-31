@@ -41,5 +41,5 @@ export function DayPicker({ label, value, onChange }: { label: string; value: st
 }
 
 const styles = StyleSheet.create({
-  box: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderWidth: 1.5, borderColor: colors.fieldBorder, borderRadius: radius.m, backgroundColor: colors.card },
+  box: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: 16, borderWidth: 1.5, borderColor: colors.fieldBorder, borderRadius: radius.m, backgroundColor: colors.card },
 });

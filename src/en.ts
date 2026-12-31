@@ -53,7 +53,7 @@ export const text = {
   home: {
     report: 'Report',
     received: 'Maintenance received',
-    ofTotal: (total: string) => ` of ${total}`,
+    ofTotal: (total: string) => ` of\u00a0${total}`,
     flatsPaid: (paid: number, all: number) => `${paid} of ${all} flats have paid`,
     due: 'Still to pay',
     flats: (count: number) => (count === 1 ? '1 flat' : `${count} flats`),
@@ -83,7 +83,7 @@ export const text = {
     later: 'Do it later',
   },
   payments: {
-    title: 'Maintenance',
+    title: 'Payments',
     received: (billed: string) => ` of ${billed} received`,
     filters: { all: 'All', toPay: 'To pay', partPaid: 'Part paid', paid: 'Paid' },
     empty: { all: 'No flats yet', toPay: 'Everyone has paid', partPaid: 'No part payments this month', paid: 'No one has paid yet' },

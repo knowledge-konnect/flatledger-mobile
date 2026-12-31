@@ -14,7 +14,7 @@ export function MoneyList({ items, empty, onPress }: { items: Item[]; empty: str
         <Pressable key={id} accessibilityRole={onPress && 'button'} disabled={!onPress} onPress={() => onPress?.(id)} style={[styles.row, i > 0 && styles.line]}>
           <View style={{ flex: 1 }}>
             <Text size="strong">{title}</Text>
-            <Text size="small" color={colors.muted}>
+            <Text size="small" color={colors.muted} numberOfLines={2}>
               {note}
             </Text>
           </View>

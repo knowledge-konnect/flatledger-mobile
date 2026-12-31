@@ -1,22 +1,33 @@
-import type { Method } from '@/api/payments';
-import { sampleIncome, sampleSaveIncome } from '@/sample/society';
+import { api } from '@/api/client';
+import { postPayment } from '@/api/payments';
+import { getSociety } from '@/api/society';
+import { monthsAround } from '@/dates';
 
-// The API saves other income as a payment from a flat, with one of these categories
-export const incomeTypes = ['parking_income', 'lift_usage_charges', 'other_income'] as const;
+export const incomeTypes = ['parking_income', 'lift_usage_charges', 'bank_interest', 'other_income'] as const;
 export type IncomeType = (typeof incomeTypes)[number];
 
-export type NewIncome = { flatNumber: string; type: IncomeType; amount: number; date: string; method: Method };
+export type NewIncome = { flat?: string; type: IncomeType; amount: number; date: string; method: string };
 
 export type MonthIncome = {
   month: string;
   earlier?: string;
   later?: string;
   total: number;
-  income: { id: string; flatNumber: string; type: IncomeType; date: string; amount: number }[];
+  income: { id: string; flatNumber: string; type: IncomeType; date: string; amount: number }[]; // newest first
 };
 
-// GET /income-payments?period=2027-01
-export const getIncome = async (month?: string): Promise<MonthIncome> => sampleIncome(month);
+type ApiIncome = { receiptId?: string; publicId: string; flatNumber?: string; category?: string; paymentDate: string; amount: number; isReversed?: boolean };
 
-// POST /maintenance-payments with a category. Gives the receipt id. Send key as the Idempotency-Key header.
-export const saveIncome = async (income: NewIncome, key: string): Promise<string> => sampleSaveIncome(income, key);
+export async function getIncome(asked?: string): Promise<MonthIncome> {
+  const { firstDay } = await getSociety();
+  const at = monthsAround(asked, firstDay);
+  const { payments } = await api<{ payments: ApiIncome[] }>(`/income-payments?period=${at.month}&pageSize=200`);
+  const income = payments
+    .filter((row) => row.category && row.category !== 'maintenance' && !row.isReversed)
+    .map((row) => ({ id: row.receiptId ?? row.publicId, flatNumber: row.flatNumber ?? '', type: row.category as IncomeType, date: row.paymentDate.slice(0, 10), amount: row.amount }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return { ...at, total: income.reduce((sum, one) => sum + one.amount, 0), income };
+}
+
+export const saveIncome = ({ flat, type, amount, date, method }: NewIncome, key: string, allowDuplicate: boolean) =>
+  postPayment({ flatPublicId: flat, amount, paymentDate: date, paymentModeCode: method, category: type }, key, allowDuplicate);

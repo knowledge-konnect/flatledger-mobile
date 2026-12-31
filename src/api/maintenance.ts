@@ -1,4 +1,4 @@
-import { sampleMaintenance } from '@/sample/society';
+import { api } from '@/api/client';
 
 export type MonthFlat = {
   id: string;
@@ -11,6 +11,7 @@ export type MonthFlat = {
   paid: number;
   oldDues: number; // from before this month
   toPay: number; // old dues included
+  advance: number; // paid more than was due
   paidOn?: string; // 2027-01-05
   receipt?: string; // the last payment of the month
 };
@@ -25,6 +26,54 @@ export type Maintenance = {
   flats: MonthFlat[];
 };
 
-// The API has no single call for this yet:
-// totals from GET /maintenance-payments/summary, and each flat from GET /flats/{id}/ledger
-export const getMaintenance = async (month?: string): Promise<Maintenance> => sampleMaintenance(month);
+type ApiMonth = {
+  societyName: string;
+  period: string;
+  earlierPeriod?: string;
+  laterPeriod?: string;
+  billed: number;
+  received: number;
+  flats: {
+    flatPublicId: string;
+    flatNo: string;
+    ownerName?: string;
+    contactMobile?: string;
+    tenantName?: string;
+    tenantMobile?: string;
+    paid: number;
+    oldDues: number;
+    toPay: number; // below zero is an advance
+    status: MonthFlat['state'];
+    lastReceiptId?: string;
+    lastPaidOn?: string;
+  }[];
+};
+
+export async function getMaintenance(month?: string): Promise<Maintenance> {
+  const data = await api<ApiMonth>(`/maintenance-payments/month${month ? `?period=${month}` : ''}`);
+  return {
+    society: data.societyName,
+    month: data.period,
+    earlier: data.earlierPeriod ?? undefined,
+    later: data.laterPeriod ?? undefined,
+    billed: data.billed,
+    received: data.received,
+    flats: data.flats
+      .map((flat) => ({
+        id: flat.flatPublicId,
+        number: flat.flatNo,
+        owner: flat.ownerName ?? '',
+        phone: (flat.contactMobile ?? '').slice(-10),
+        tenant: flat.tenantName ?? '',
+        tenantPhone: (flat.tenantMobile ?? '').slice(-10),
+        state: flat.status,
+        paid: flat.paid,
+        oldDues: Math.max(0, flat.oldDues),
+        toPay: Math.max(0, flat.toPay),
+        advance: Math.max(0, -flat.toPay),
+        paidOn: flat.lastPaidOn?.slice(0, 10),
+        receipt: flat.lastReceiptId ?? undefined,
+      }))
+      .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true })),
+  };
+}

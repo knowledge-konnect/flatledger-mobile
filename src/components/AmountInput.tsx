@@ -4,10 +4,10 @@ import { colors, fonts, radius } from '@/theme';
 
 type Props = { label: string; value: number | null; onChange: (value: number | null) => void; small?: boolean };
 
-// Rupee box: accepts digits only and shows 1,63,000. Empty gives null, not zero.
+// Rupee box: whole rupees only, so 1,250.50 becomes 1,250 when it is changed. Accepts digits only and shows 1,63,000. Empty gives null, not zero.
 export function AmountInput({ label, value, onChange, small = false }: Props) {
   const type = (typed: string) => {
-    const digits = typed.replace(/\D/g, '').slice(0, 8);
+    const digits = typed.split('.')[0].replace(/\D/g, '').slice(0, 8);
     onChange(digits ? Number(digits) : null);
   };
   return (

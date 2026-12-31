@@ -1,6 +1,6 @@
 # FlatLedger mobile app
 
-Built with Expo (React Native) and TypeScript. Login, sign-up, setup, Home, flats, society details and My account use the FlatLedger API. Payments, expenses, other income, reports and committee still show sample data.
+Built with Expo (React Native) and TypeScript. Expenses, the report and the committee still show sample data. Everything else uses the FlatLedger API.
 
 ## Open it on your phone
 

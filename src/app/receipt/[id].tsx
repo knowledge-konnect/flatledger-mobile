@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { XIcon } from 'phosphor-react-native';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { canEdit } from '@/api/client';
+import type { IncomeType } from '@/api/income';
 import { getReceipt, type Receipt, undoPayment } from '@/api/payments';
 import { BigStamp } from '@/components/BigStamp';
 import { Button } from '@/components/Button';
@@ -15,36 +17,45 @@ import { text } from '@/en';
 import { day, monthYear, rupees } from '@/format';
 import { colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
+import { useSave } from '@/useSave';
 
 const words = text.receipt;
 
+const paidBy = (method: string) => (method === method.toUpperCase() ? method : method.toLowerCase()); // UPI, cash
+
 function message({ kind, society, flat, amount, date, method, stillToPay }: Receipt, name: string) {
-  return words.message({ reason: kind === 'maintenance' ? '' : text.kinds[kind].toLowerCase(), society, name, flat: flat.number, amount: rupees(amount), date: day(date), method: text.paidBy[method], left: stillToPay && kind === 'maintenance' ? rupees(stillToPay) : '' });
+  return words.message({ reason: kind === 'maintenance' ? '' : text.kinds[kind].toLowerCase(), society, name, flat: flat?.number ?? '', amount: rupees(amount), date: day(date), method: paidBy(method), left: stillToPay && kind === 'maintenance' ? rupees(stillToPay) : '' });
 }
 
 export default function ReceiptScreen() {
   const { id, saved } = useLocalSearchParams<{ id: string; saved?: string }>();
   const { data: receipt, failed, load } = useLoad(useCallback(() => getReceipt(id), [id]));
+  const undoing = useSave();
   if (!receipt || failed) return <Loading failed={failed} retry={load} />;
 
   const { flat, kind } = receipt;
   const isIncome = kind !== 'maintenance';
   const stillToPay = isIncome ? 0 : receipt.stillToPay;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/payments'));
-  const undo = () => undoPayment(id).then(() => (saved ? router.replace(isIncome ? '/income/new' : `/pay/${flat.id}`) : close()));
+  const undo = () => undoing.run(() => undoPayment(id), () => (saved ? router.replace(flat && !isIncome ? `/pay/${flat.id}` : '/income/new') : close()));
 
   return (
     <Screen
       header={
         <View style={styles.top}>
           <IconButton icon={XIcon} label={text.close} onPress={close} />
-          {saved && <Button title={words.undo} kind="link" onPress={undo} />}
+          {saved && <Button title={words.undo} kind="link" busy={undoing.busy} onPress={undo} />}
         </View>
       }
       footer={
         <View style={{ gap: space.m }}>
-          <WhatsAppButton title={words.send} flat={flat} message={(name) => message(receipt, name)} />
-          {saved ? <Button title={words.done} kind="outline" onPress={close} /> : <ConfirmButton title={words.remove} question={isIncome ? words.sureIncome : words.sure(flat.number, rupees(receipt.amount))} onConfirm={undo} />}
+          {undoing.problem !== '' && (
+            <Text color={colors.red} accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+              {undoing.problem}
+            </Text>
+          )}
+          {flat && <WhatsAppButton title={words.send} flat={flat} message={(name) => message(receipt, name)} />}
+          {saved ? <Button title={words.done} kind="outline" onPress={close} /> : canEdit() && <ConfirmButton title={isIncome ? words.removeIncome : words.remove} question={flat && !isIncome ? words.sure(flat.number, rupees(receipt.amount)) : words.sureIncome} onConfirm={undo} />}
         </View>
       }
     >
@@ -52,7 +63,7 @@ export default function ReceiptScreen() {
         <Text size="title" accessibilityRole="header">
           {saved ? words.saved : words.title}
         </Text>
-        <Text color={colors.muted}>{isIncome ? text.kinds[kind] : stillToPay ? words.stillToPay(rupees(stillToPay)) : words.allClear(flat.number)}</Text>
+        <Text color={colors.muted}>{isIncome ? text.kinds[kind] : stillToPay ? words.stillToPay(rupees(stillToPay)) : words.allClear(flat?.number ?? '')}</Text>
       </View>
       <View style={styles.paper}>
         <Text size="heading">{receipt.society}</Text>
@@ -60,10 +71,14 @@ export default function ReceiptScreen() {
           {day(receipt.date)}
         </Text>
         <View style={styles.line} />
-        <Text size="heading">{text.flat(flat.number)}</Text>
-        <Text color={colors.muted}>{[flat.owner, words.paid(text.paidBy[receipt.method])].filter(Boolean).join(', ')}</Text>
-        {receipt.monthAmount > 0 && <Line name={isIncome ? text.kinds[kind] : monthYear(receipt.month)} amount={receipt.monthAmount} />}
+        <Text size="heading">{flat ? text.flat(flat.number) : text.kinds[kind as IncomeType]}</Text>
+        <Text color={colors.muted}>{[flat?.owner, words.paid(paidBy(receipt.method))].filter(Boolean).join(', ')}</Text>
+        {isIncome && <Line name={text.kinds[kind]} amount={receipt.amount} />}
         {receipt.oldDues > 0 && <Line name={words.oldDues} amount={receipt.oldDues} />}
+        {receipt.bills.map((bill) => (
+          <Line key={bill.month} name={monthYear(bill.month)} amount={bill.amount} />
+        ))}
+        {receipt.advance > 0 && !isIncome && <Line name={words.advance} amount={receipt.advance} />}
         <View style={styles.line} />
         <View style={styles.row}>
           <Text size="strong">{words.total}</Text>

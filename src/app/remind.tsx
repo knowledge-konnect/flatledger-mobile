@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { CheckCircleIcon } from 'phosphor-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { canEdit } from '@/api/client';
 import { getMaintenance, type MonthFlat } from '@/api/maintenance';
 import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
@@ -45,7 +46,7 @@ export default function Remind() {
               )}
               {flat.phone || flat.tenantPhone ? (
                 <WhatsAppButton small title={words.send} label={words.sendTo(flat.number)} flat={flat} message={message(flat)} onOpened={() => setOpened([...opened, flat.id])} />
-              ) : (
+              ) : canEdit() && (
                 <Button title={words.addPhone} label={words.addPhoneTo(flat.number)} kind="small" onPress={() => router.push(`/flat/edit?id=${flat.id}`)} />
               )}
             </View>

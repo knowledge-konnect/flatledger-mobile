@@ -3,6 +3,7 @@ import { MagnifyingGlassIcon, XIcon } from 'phosphor-react-native';
 import { useCallback, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { canEdit } from '@/api/client';
 import { getMaintenance, type MonthFlat } from '@/api/maintenance';
 import { IconButton } from '@/components/IconButton';
 import { Loading } from '@/components/Loading';
@@ -89,10 +90,11 @@ export default function Payments() {
 }
 
 function Row({ flat, index }: { flat: MonthFlat; index: number }) {
-  const { id, number, owner, state, paid, oldDues, toPay, paidOn, receipt } = flat;
-  const note = [state === 'partPaid' && words.paidSoFar(rupees(paid)), oldDues > 0 && words.oldDues(rupees(oldDues))].filter(Boolean).join(', ');
+  const { id, number, owner, state, paid, oldDues, toPay, advance, paidOn, receipt } = flat;
+  const note = [state === 'partPaid' && words.paidSoFar(rupees(paid)), oldDues > 0 && words.oldDues(rupees(oldDues)), advance > 0 && words.advance(rupees(advance))].filter(Boolean).join(', ');
+  const open = () => router.push(state === 'paid' && receipt ? `/receipt/${receipt}` : canEdit() && state !== 'paid' ? `/pay/${id}` : `/flat/${id}`);
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push(state === 'paid' && receipt ? `/receipt/${encodeURIComponent(receipt)}` : `/pay/${id}`)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
+    <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
       <View style={{ flex: 1 }}>
         <Text size="strong">{[number, owner].filter(Boolean).join('  ')}</Text>
         {note !== '' && (

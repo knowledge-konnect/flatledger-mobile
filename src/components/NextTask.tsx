@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { AddressBookIcon, CalendarCheckIcon, ConfettiIcon, type Icon, WhatsappLogoIcon } from 'phosphor-react-native';
 import { StyleSheet, View } from 'react-native';
+import { canEdit } from '@/api/client';
 import type { Home } from '@/api/home';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -18,7 +19,7 @@ function nextTask({ billed, flats, flatsPaid, month, dueDay, withoutPhone }: Hom
   const unpaid = flats - flatsPaid;
   if (!billed && !unpaid && withoutPhone.length <= flats / 2) return { icon: CalendarCheckIcon, title: words.noBills, note: words.nextBills(monthName(addDays(`${month}-01`, 0, 1))) };
   if (billed && !unpaid) return { icon: ConfettiIcon, title: words.allPaid(monthName(month)), action: words.share, go: () => router.push(`/share?month=${month}`) };
-  if (withoutPhone.length > flats / 2) return { icon: AddressBookIcon, title: words.addPhones, note: words.flatsLeft(withoutPhone.length), action: words.add, go: () => router.push(`/flat/edit?id=${withoutPhone[0]}&fill=yes`) };
+  if (withoutPhone.length > flats / 2 && canEdit()) return { icon: AddressBookIcon, title: words.addPhones, note: words.flatsLeft(withoutPhone.length), action: words.add, go: () => router.push(`/flat/edit?id=${withoutPhone[0]}&fill=yes`) };
   const late = today() > `${month}-${String(dueDay).padStart(2, '0')}`;
   if (!late) return { icon: CalendarCheckIcon, title: words.unpaid(unpaid), note: words.dueBy(`${dueDay} ${monthName(month)}`) };
   return { icon: WhatsappLogoIcon, title: words.unpaid(unpaid), action: words.remind, go: () => router.push('/remind') };

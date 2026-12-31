@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CaretRightIcon, PencilSimpleIcon, PhoneIcon } from 'phosphor-react-native';
 import { useCallback } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { canEdit } from '@/api/client';
 import { getFlat } from '@/api/flats';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -21,7 +22,7 @@ export default function FlatScreen() {
   const { flat: id } = useLocalSearchParams<{ flat: string }>();
   const { data, failed, load } = useLoad(useCallback(() => getFlat(id), [id]));
   if (!data || failed) return <Loading failed={failed} retry={load} />;
-  const { flat, toPay, oldDues, payments } = data;
+  const { flat, toPay, oldDues, advance, payments } = data;
 
   const person = (role: string, name: string, phone: string) => (
     <View style={styles.row}>
@@ -40,7 +41,7 @@ export default function FlatScreen() {
     <Screen
       header={
         <TopBar title={text.flat(flat.number)}>
-          <Button title={text.edit} icon={PencilSimpleIcon} kind="small" onPress={() => router.push(`/flat/edit?id=${id}`)} />
+          {canEdit() && <Button title={text.edit} icon={PencilSimpleIcon} kind="small" onPress={() => router.push(`/flat/edit?id=${id}`)} />}
         </TopBar>
       }
     >
@@ -48,7 +49,8 @@ export default function FlatScreen() {
         <Text color={colors.muted}>{toPay ? words.toPay : words.noDues}</Text>
         <Text size="hero">{rupees(toPay)}</Text>
         {oldDues > 0 && <Text color={colors.muted}>{text.payments.oldDues(rupees(oldDues))}</Text>}
-        {toPay > 0 && <Button title={words.record} onPress={() => router.push(`/pay/${id}`)} />}
+        {advance > 0 && <Text color={colors.muted}>{text.payments.advance(rupees(advance))}</Text>}
+        {canEdit() && <Button title={words.record} kind={toPay ? 'main' : 'outline'} onPress={() => router.push(`/pay/${id}`)} />}
       </Card>
       <Card>
         {person(words.owner, flat.owner, flat.phone)}
@@ -62,11 +64,11 @@ export default function FlatScreen() {
         </Text>
         {payments.length === 0 && <Text color={colors.muted}>{words.noPayments}</Text>}
         {payments.map((payment) => (
-          <Pressable key={payment.id} accessibilityRole="button" onPress={() => router.push(`/receipt/${encodeURIComponent(payment.id)}`)} style={[styles.row, styles.payment]}>
+          <Pressable key={payment.id} accessibilityRole="button" onPress={() => router.push(`/receipt/${payment.id}`)} style={[styles.row, styles.payment]}>
             <View style={{ flex: 1 }}>
               <Text size="strong">{rupees(payment.amount)}</Text>
               <Text size="small" color={colors.muted}>
-                {`${fullDay(payment.date)}, ${text.method[payment.method]}`}
+                {`${fullDay(payment.date)}, ${payment.method}`}
               </Text>
             </View>
             <CaretRightIcon size={20} color={colors.muted} />

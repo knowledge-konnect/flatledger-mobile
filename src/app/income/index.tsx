@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { PlusIcon } from 'phosphor-react-native';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { canEdit } from '@/api/client';
 import { getIncome } from '@/api/income';
 import { Button } from '@/components/Button';
 import { Loading } from '@/components/Loading';
@@ -33,12 +34,12 @@ export default function Income() {
           <Text size="amount">{rupees(data.total)}</Text>
           {words.received}
         </Text>
-        <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/income/new')} />
+        {canEdit() && <Button title={words.add} icon={PlusIcon} kind="small" onPress={() => router.push('/income/new')} />}
       </View>
       <MoneyList
         empty={words.empty}
-        items={data.income.map(({ id, type, flatNumber, date, amount }) => ({ id, title: text.kinds[type], note: `${text.flat(flatNumber)}, ${day(date)}`, amount }))}
-        onPress={(id) => router.push(`/receipt/${encodeURIComponent(id)}`)}
+        items={data.income.map(({ id, type, flatNumber, date, amount }) => ({ id, title: text.kinds[type], note: [flatNumber && text.flat(flatNumber), day(date)].filter(Boolean).join(', '), amount }))}
+        onPress={(id) => router.push(`/receipt/${id}`)}
       />
     </Screen>
   );

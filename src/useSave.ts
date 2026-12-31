@@ -8,7 +8,7 @@ export type Saving = { busy: boolean; problem: string };
 export function useSave() {
   const [saving, setSaving] = useState<Saving>({ busy: false, problem: '' });
 
-  async function run<T>(work: () => Promise<T>, after: (result: T) => void, problem = text.saveFailed) {
+  async function run<T>(work: () => Promise<T>, after: (result: T) => void, problem = text.saveFailed, handled?: (error: unknown) => boolean) {
     if (saving.busy) return;
     setSaving({ busy: true, problem: '' });
     try {
@@ -16,7 +16,7 @@ export function useSave() {
     } catch (error) {
       // The API's own words say best what is wrong
       const said = error instanceof ApiError ? error.message : '';
-      setSaving({ busy: false, problem: said || problem });
+      setSaving({ busy: false, problem: handled?.(error) ? '' : said || problem });
     }
   }
 

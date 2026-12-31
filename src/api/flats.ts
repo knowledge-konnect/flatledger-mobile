@@ -1,5 +1,5 @@
 import { api } from '@/api/client';
-import type { ApiMonth } from '@/api/home';
+import { getMaintenance } from '@/api/maintenance';
 import { getBill } from '@/api/society';
 
 export type Flat = {
@@ -18,7 +18,8 @@ export type FlatDetails = {
   month: string;
   toPay: number; // old dues included
   oldDues: number;
-  payments: { id: string; date: string; method: 'upi' | 'cash' | 'bank_transfer'; amount: number }[]; // newest first
+  advance: number;
+  payments: { id: string; date: string; method: string; amount: number }[]; // maintenance only, newest first
 };
 
 type ApiFlat = {
@@ -51,28 +52,30 @@ const inOrder = (a: Flat, b: Flat) => a.number.localeCompare(b.number, undefined
 
 export const getFlats = async (): Promise<Flat[]> => (await api<{ flats: ApiFlat[] }>('/flats')).flats.map(toFlat).sort(inOrder);
 
-type ApiPayment = { receiptId?: string; publicId: string; paymentDate: string; paymentModeCode: string; amount: number; category?: string };
+type ApiPayment = { receiptId?: string; publicId: string; paymentDate: string; paymentModeName?: string; amount: number; category?: string; isReversed?: boolean };
 
 export async function getFlat(id: string): Promise<FlatDetails> {
   const [flat, month, { payments }] = await Promise.all([
     api<ApiFlat>(`/flats/${id}`),
-    api<ApiMonth>('/maintenance-payments/month'),
+    getMaintenance(),
     api<{ payments: ApiPayment[] }>(`/maintenance-payments/flat/${id}`),
   ]);
-  const now = month.flats.find((one) => one.flatPublicId === id);
+  const now = month.flats.find((one) => one.id === id);
 
   // One payment can clear several bills, and the API gives a row for each. Show it once.
   const byReceipt = new Map<string, FlatDetails['payments'][number]>();
   for (const row of payments) {
+    if (row.isReversed || (row.category && row.category !== 'maintenance')) continue;
     const receipt = row.receiptId ?? row.publicId;
     const amount = (byReceipt.get(receipt)?.amount ?? 0) + row.amount;
-    byReceipt.set(receipt, { id: receipt, date: row.paymentDate.slice(0, 10), method: row.paymentModeCode as 'upi', amount });
+    byReceipt.set(receipt, { id: receipt, date: row.paymentDate.slice(0, 10), method: row.paymentModeName ?? '', amount });
   }
   return {
     flat: toFlat(flat),
-    month: month.period,
-    toPay: Math.max(0, now?.toPay ?? 0),
-    oldDues: Math.max(0, now?.oldDues ?? 0),
+    month: month.month,
+    toPay: now?.toPay ?? 0,
+    oldDues: now?.oldDues ?? 0,
+    advance: now?.advance ?? 0,
     payments: [...byReceipt.values()].sort((a, b) => b.date.localeCompare(a.date)),
   };
 }

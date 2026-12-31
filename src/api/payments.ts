@@ -1,31 +1,92 @@
-import type { FlatDetails } from '@/api/flats';
+import { api } from '@/api/client';
 import type { IncomeType } from '@/api/income';
-import { sampleReceipt, samplePay, sampleUndo } from '@/sample/society';
 
-export type Method = FlatDetails['payments'][number]['method'];
+export type Method = { code: string; name: string }; // upi, UPI
 
-export type NewPayment = { flat: string; amount: number; date: string; method: Method };
+export type NewPayment = { flat: string; amount: number; date: string; method: string };
 
 export type Receipt = {
   id: string;
   kind: 'maintenance' | IncomeType;
   society: string;
-  flat: { id: string; number: string; owner: string; phone: string; tenant: string; tenantPhone: string };
+  flat?: { id: string; number: string; owner: string; phone: string; tenant: string; tenantPhone: string }; // none for income of the society itself
   date: string;
-  method: Method;
+  method: string; // UPI
   amount: number;
   oldDues: number; // part of amount that cleared old dues
-  month: string;
-  monthAmount: number; // part of amount for the month
+  bills: { month: string; amount: number }[]; // parts that paid monthly bills
+  advance: number; // part that is kept for later
   stillToPay: number;
 };
 
-// POST /maintenance-payments. The API clears old dues first, then bills.
-// Send key as the Idempotency-Key header, so tapping twice never saves twice.
-export const savePayment = async (payment: NewPayment, key: string): Promise<string> => samplePay(payment, key);
+// UPI first, because most people pay with it
+export async function getMethods(): Promise<Method[]> {
+  const { modes } = await api<{ modes: { code: string; displayName: string }[] }>('/payment-modes');
+  return modes.map(({ code, displayName }) => ({ code, name: displayName })).sort((a, b) => Number(b.code === 'upi') - Number(a.code === 'upi'));
+}
 
-// GET /maintenance-payments/{id}
-export const getReceipt = async (id: string): Promise<Receipt> => sampleReceipt(id);
+export type ApiNewPayment = { flatPublicId?: string; amount: number; paymentDate: string; paymentModeCode: string; category?: string };
 
-// DELETE /maintenance-payments/{id}. The flat owes the money again.
-export const undoPayment = async (id: string): Promise<void> => sampleUndo(id);
+// Gives the receipt id. The key stands for one opened form: sent twice, it is saved once.
+// So it can be tried again when the internet is weak.
+export async function postPayment(payment: ApiNewPayment, key: string, allowDuplicate: boolean) {
+  const { receiptId } = await api<{ receiptId: string }>('/maintenance-payments', {
+    method: 'POST',
+    body: { ...payment, paymentDate: `${payment.paymentDate}T00:00:00Z`, allowDuplicate },
+    headers: { 'Idempotency-Key': key },
+    patient: true,
+  });
+  return receiptId;
+}
+
+// The API clears old dues first, then the oldest bill. Extra money stays as advance.
+export const savePayment = ({ flat, amount, date, method }: NewPayment, key: string, allowDuplicate: boolean) =>
+  postPayment({ flatPublicId: flat, amount, paymentDate: date, paymentModeCode: method }, key, allowDuplicate);
+
+type ApiReceipt = {
+  receiptId: string;
+  category?: string;
+  societyName?: string;
+  flatPublicId?: string;
+  flatNo?: string;
+  ownerName?: string;
+  contactMobile?: string;
+  tenantName?: string;
+  tenantMobile?: string;
+  paymentDate: string;
+  paymentModeName?: string;
+  amount: number;
+  oldDues: number;
+  bills: { period: string; amount: number }[];
+  advance: number;
+  stillToPay?: number;
+};
+
+export async function getReceipt(id: string): Promise<Receipt> {
+  const data = await api<ApiReceipt>(`/maintenance-payments/receipts/${id}`);
+  return {
+    id: data.receiptId,
+    kind: (data.category || 'maintenance') as Receipt['kind'],
+    society: data.societyName ?? '',
+    flat: data.flatPublicId
+      ? {
+          id: data.flatPublicId,
+          number: data.flatNo ?? '',
+          owner: data.ownerName ?? '',
+          phone: (data.contactMobile ?? '').slice(-10),
+          tenant: data.tenantName ?? '',
+          tenantPhone: (data.tenantMobile ?? '').slice(-10),
+        }
+      : undefined,
+    date: data.paymentDate.slice(0, 10),
+    method: data.paymentModeName ?? '',
+    amount: data.amount,
+    oldDues: data.oldDues,
+    bills: data.bills.map(({ period, amount }) => ({ month: period, amount })),
+    advance: data.advance,
+    stillToPay: Math.max(0, data.stillToPay ?? 0),
+  };
+}
+
+// The flat owes the money again
+export const undoPayment = (id: string) => api<void>(`/maintenance-payments/${id}`, { method: 'DELETE' });

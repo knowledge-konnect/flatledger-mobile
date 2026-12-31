@@ -1,3 +1,4 @@
+import { text } from '@/en';
 import { deleteToken, readToken, saveToken } from '@/api/token';
 
 const server = process.env.EXPO_PUBLIC_API_URL ?? 'https://flatledger-api.onrender.com';
@@ -25,7 +26,7 @@ export type Session = {
 
 let session: Session | undefined;
 export const society = () => session?.societyPublicId ?? '';
-export const isAdmin = () => session?.role === 'society_admin';
+export const canEdit = () => !!session && session.role !== 'viewer'; // a viewer can only see
 
 let loggedOut = () => {};
 export const onLoggedOut = (listener: () => void) => {
@@ -39,7 +40,8 @@ export const onWaiting = (listener: typeof showWaiting) => {
 
 const wait = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000));
 
-type Request = { method?: string; body?: unknown; headers?: Record<string, string> };
+// patient: sending it twice does no harm, so it can be tried again
+type Request = { method?: string; body?: unknown; headers?: Record<string, string>; patient?: boolean };
 
 async function sendOnce(path: string, { method = 'GET', body, headers }: Request) {
   const stop = new AbortController();
@@ -56,9 +58,9 @@ async function sendOnce(path: string, { method = 'GET', body, headers }: Request
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: stop.signal,
     });
-    const text = await answer.text();
+    const words = await answer.text();
     if (answer.status >= 502 && answer.status <= 504) throw new ConnectionError();
-    return { status: answer.status, json: text ? JSON.parse(text) : {} };
+    return { status: answer.status, json: words ? JSON.parse(words) : {} };
   } catch {
     throw new ConnectionError();
   } finally {
@@ -88,7 +90,7 @@ async function sendPatiently(path: string, request: Request = {}) {
 
 function read<T>({ status, json }: { status: number; json: any }): T {
   if (status < 400) return json.data as T;
-  const message = json.errors?.[0]?.messages?.[0] ?? json.message ?? '';
+  const message = json.code === 'PLAN_ENDED' ? text.planEnded : (json.errors?.[0]?.messages?.[0] ?? json.message ?? '');
   throw new ApiError(message, status, json.code);
 }
 
@@ -97,8 +99,9 @@ let lastAnswer = 0;
 // Wakes the server first, so something that is saved is sent only once
 async function send(path: string, request: Request) {
   const isRead = !request.method || request.method === 'GET';
-  if (!isRead && Date.now() - lastAnswer > 5 * 60_000) await sendPatiently('/health/ready');
-  const answer = isRead ? await sendPatiently(path, request) : await sendOnce(path, request);
+  const patient = isRead || request.patient;
+  if (!patient && Date.now() - lastAnswer > 5 * 60_000) await sendPatiently('/health/ready');
+  const answer = patient ? await sendPatiently(path, request) : await sendOnce(path, request);
   lastAnswer = Date.now();
   return answer;
 }

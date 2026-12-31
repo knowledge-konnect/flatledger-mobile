@@ -1,8 +1,7 @@
 import type { Expense, MonthExpenses } from '@/api/expenses';
 import type { Flat } from '@/api/flats';
-import type { IncomeType, MonthIncome, NewIncome } from '@/api/income';
-import type { Maintenance, MonthFlat } from '@/api/maintenance';
-import type { NewPayment, Receipt } from '@/api/payments';
+import type { IncomeType } from '@/api/income';
+import type { NewPayment } from '@/api/payments';
 import type { Report } from '@/api/report';
 import type { Bill } from '@/api/society';
 import { addDays, today } from '@/dates';
@@ -63,12 +62,6 @@ let society = demo();
 const thisMonth = () => society.months[society.months.length - 1];
 const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
 
-function find<T extends { id: string }>(items: T[], id: string): T {
-  const item = items.find((one) => one.id === id);
-  if (!item) throw new Error('Not found');
-  return item;
-}
-
 const billOf = (flat: Flat) => society.billed[flat.id] ?? flat.amount;
 const maintenanceOf = (flat: string) => society.payments.filter((p) => p.flat === flat && p.kind === 'maintenance');
 
@@ -78,7 +71,7 @@ function around(month = thisMonth()) {
   return { month, earlier: society.months[at - 1], later: society.months[at + 1] };
 }
 
-function monthFlat(flat: Flat, month: string): MonthFlat {
+function monthFlat(flat: Flat, month: string) {
   const all = maintenanceOf(flat.id);
   const payments = all.filter((p) => p.month === month);
   const paid = sum(payments.map((p) => p.amount - p.oldDues));
@@ -89,48 +82,8 @@ function monthFlat(flat: Flat, month: string): MonthFlat {
   return { id, number, owner, phone, tenant, tenantPhone, paid, oldDues, toPay, state: !toPay ? 'paid' : paid ? 'partPaid' : 'due', paidOn: last?.date, receipt: last?.id };
 }
 
-const savedKeys: Record<string, string> = {};
-
-function add(payment: Payment, key: string) {
-  society.payments = [...society.payments, payment];
-  savedKeys[key] = payment.id;
-  return payment.id;
-}
-
-export function samplePay(payment: NewPayment, key: string) {
-  if (savedKeys[key]) return savedKeys[key];
-  const { oldDues } = monthFlat(find(society.flats, payment.flat), thisMonth());
-  const id = `new-${key}`;
-  return add({ ...payment, id, kind: 'maintenance', month: thisMonth(), oldDues: Math.min(oldDues, payment.amount) }, key);
-}
-
-export function sampleReceipt(id: string): Receipt {
-  const { flat: flatId, kind, date, method, amount, oldDues, month } = find(society.payments, id);
-  const { number, owner, phone, tenant, tenantPhone } = find(society.flats, flatId);
-  return { id, kind, society: society.name, flat: { id: flatId, number, owner, phone, tenant, tenantPhone }, date, method, amount, oldDues, month, monthAmount: amount - oldDues, stillToPay: monthFlat(find(society.flats, flatId), month).toPay };
-}
-
-export function sampleUndo(id: string) {
-  society.payments = society.payments.filter((payment) => payment.id !== id);
-}
-
-export function sampleSaveIncome({ flatNumber, type, ...income }: NewIncome, key: string) {
-  if (savedKeys[key]) return savedKeys[key];
-  const flat = society.flats.find((one) => one.number === flatNumber);
-  if (!flat) throw new Error('Not found');
-  return add({ ...income, id: `new-${key}`, kind: type, flat: flat.id, month: income.date.slice(0, 7), oldDues: 0 }, key);
-}
-
 const newestFirst = <T extends { date: string }>(items: T[]) => [...items].sort((a, b) => b.date.localeCompare(a.date));
 const total = (items: { amount: number }[]) => sum(items.map((item) => item.amount));
-
-export function sampleIncome(asked?: string): MonthIncome {
-  const at = around(asked);
-  const income = society.payments.flatMap(({ id, kind, flat, date, amount }) =>
-    kind !== 'maintenance' && date.startsWith(at.month) ? [{ id, type: kind, flatNumber: find(society.flats, flat).number, date, amount }] : [],
-  );
-  return { ...at, total: total(income), income: newestFirst(income) };
-}
 
 export function sampleExpenses(asked?: string): MonthExpenses {
   const at = around(asked);
@@ -146,7 +99,7 @@ export function sampleRemoveExpense(id: string) {
   society.expenses = society.expenses.filter((expense) => expense.id !== id);
 }
 
-export function sampleMaintenance(asked?: string): Maintenance {
+function sampleMaintenance(asked?: string) {
   const at = around(asked);
   const flats = society.flats.map((flat) => monthFlat(flat, at.month));
   return { ...at, society: society.name, billed: sum(society.flats.map(billOf)), received: sum(flats.map((flat) => flat.paid)), flats };

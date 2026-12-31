@@ -3,6 +3,7 @@ import { HandCoinsIcon, HouseIcon, type Icon, ListIcon, PlusIcon, ReceiptIcon } 
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { canEdit } from '@/api/client';
 import { AddMenu } from '@/components/AddMenu';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
@@ -27,9 +28,11 @@ export function TabBar() {
     <SafeAreaView edges={['bottom']} style={styles.bar}>
       <Tab href="/home" title={text.tabs.home} icon={HouseIcon} />
       <Tab href="/payments" title={text.tabs.payments} icon={HandCoinsIcon} />
-      <Pressable accessibilityRole="button" accessibilityLabel={text.tabs.add} onPress={() => setAdding(true)} style={styles.add}>
-        <PlusIcon size={28} color={colors.white} weight="bold" />
-      </Pressable>
+      {canEdit() && (
+        <Pressable accessibilityRole="button" accessibilityLabel={text.tabs.add} onPress={() => setAdding(true)} style={styles.add}>
+          <PlusIcon size={28} color={colors.white} weight="bold" />
+        </Pressable>
+      )}
       <Tab href="/expenses" title={text.tabs.expenses} icon={ReceiptIcon} />
       <Tab href="/more" title={text.tabs.more} icon={ListIcon} />
       <AddMenu open={adding} close={() => setAdding(false)} />

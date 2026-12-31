@@ -1,16 +1,21 @@
 import { api } from '@/api/client';
 
-export type Society = { name: string; address: string; firstDay: string }; // the API refuses payments and expenses before firstDay
+export type Society = { name: string; address: string; firstDay: string; deletionDate?: string }; // the API refuses payments and expenses before firstDay
 export type Bill = { amount: number; dueDay: number }; // dueDay is 1 to 28
 
 type SavedBill = { defaultMonthlyCharge: number; dueDayOfMonth: number; lateFeePerMonth: number; gracePeriodDays: number };
 
 export async function getSociety(): Promise<Society> {
-  const saved = await api<{ name: string; address?: string; onboardingDate: string }>('/societies/{society}');
-  return { name: saved.name, address: saved.address ?? '', firstDay: saved.onboardingDate };
+  const saved = await api<{ name: string; address?: string; onboardingDate: string; deletionDate?: string }>('/societies/{society}');
+  return { name: saved.name, address: saved.address ?? '', firstDay: saved.onboardingDate, deletionDate: saved.deletionDate ?? undefined };
 }
 
 export const saveSociety = (details: Pick<Society, 'name' | 'address'>) => api<void>('/societies/{society}', { method: 'PUT', body: details });
+
+// Everything is deleted 30 days later, unless an admin stops it
+const deletionPath = '/societies/{society}/deletion';
+export const requestDeletion = (password: string) => api<void>(deletionPath, { method: 'POST', body: { password } });
+export const cancelDeletion = () => api<void>(deletionPath, { method: 'DELETE' });
 
 const billPath = '/societies/{society}/maintenance-config';
 

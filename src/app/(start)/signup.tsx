@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { signUp } from '@/api/account';
 import { isEmail, isStrongPassword } from '@/checks';
 import { BackButton } from '@/components/BackButton';
@@ -73,6 +73,16 @@ export default function Signup() {
         autoComplete="new-password"
         onSubmitEditing={submit}
       />
+      <Text size="small" color={colors.muted}>
+        {text.signup.agree}
+        <Text size="small" color={colors.green} accessibilityRole="link" onPress={() => Linking.openURL('https://www.flatledger.in/terms')}>
+          {text.more.terms}
+        </Text>
+        {text.signup.and}
+        <Text size="small" color={colors.green} accessibilityRole="link" onPress={() => Linking.openURL('https://www.flatledger.in/privacy')}>
+          {text.more.privacy}
+        </Text>
+      </Text>
     </Screen>
   );
 }

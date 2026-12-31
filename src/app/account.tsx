@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { getMe, savePhone } from '@/api/account';
+import { canEdit } from '@/api/client';
 import { isPhone } from '@/checks';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -32,6 +33,7 @@ export default function Account() {
       </Card>
       <Field label={text.phone} value={phone} onChangeText={(value) => setTyped(value.replace(/\D/g, ''))} maxLength={10} keyboardType="number-pad" error={isPhone(phone) ? undefined : text.errors.phone} />
       <Button title={text.changePassword} kind="outline" onPress={() => router.push('/password')} />
+      {canEdit() && <Button title={text.deletion.title} kind="danger" onPress={() => router.push('/delete-account')} />}
     </Screen>
   );
 }

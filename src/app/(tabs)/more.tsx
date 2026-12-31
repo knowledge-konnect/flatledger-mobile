@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
-import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, FileTextIcon, type Icon, MapPinIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from 'phosphor-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from 'phosphor-react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
 import { canEdit } from '@/api/client';
 import { Screen } from '@/components/Screen';
@@ -9,10 +9,12 @@ import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { openApp } from '@/openApp';
 import { colors, radius, space } from '@/theme';
+import { showToast } from '@/toast';
 
 const words = text.more;
 
-type Link = { title: string; note: string; icon: Icon; href: Href; forAdmin?: boolean }; // forAdmin: not for people who can only see
+// web opens outside the app. forAdmin: not for people who can only see.
+type Link = { title: string; note?: string; icon: Icon; href?: Href; web?: string; forAdmin?: boolean };
 
 const society: Link[] = [
   { ...words.flats, icon: BuildingsIcon, href: '/flats' },
@@ -27,15 +29,23 @@ const settings: Link[] = [
   { ...words.account, icon: UserIcon, href: '/account' },
 ];
 
-function Row({ link: { title, note, icon: Icon, href }, first }: { link: Link; first: boolean }) {
+const help: Link[] = [
+  { ...words.help, icon: QuestionIcon, web: 'mailto:support@flatledger.in' },
+  { title: words.privacy, icon: LockIcon, web: 'https://www.flatledger.in/privacy' },
+  { title: words.terms, icon: ScrollIcon, web: 'https://www.flatledger.in/terms' },
+];
+
+function Row({ link: { title, note, icon: Icon, href, web }, first }: { link: Link; first: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push(href)} style={[styles.row, !first && styles.line]}>
+    <Pressable accessibilityRole="button" onPress={() => (web ? Linking.openURL(web).catch(() => showToast(web.replace('mailto:', ''))) : href && router.push(href))} style={[styles.row, !first && styles.line]}>
       <Icon size={26} color={colors.green} />
       <View style={{ flex: 1 }}>
         <Text size="strong">{title}</Text>
-        <Text size="small" color={colors.muted}>
-          {note}
-        </Text>
+        {note && (
+          <Text size="small" color={colors.muted}>
+            {note}
+          </Text>
+        )}
       </View>
       <CaretRightIcon size={20} color={colors.muted} />
     </Pressable>
@@ -47,7 +57,7 @@ export default function More() {
   const leave = () => logOut().finally(() => openApp('/'));
   return (
     <Screen inTabs header={<TopBar tab title={text.tabs.more} />}>
-      {[society, settings].map(forMe).map((links) => (
+      {[society, settings, help].map(forMe).map((links) => (
         <View key={links[0].title} style={styles.list}>
           {links.map((link, i) => (
             <Row key={link.title} link={link} first={!i} />

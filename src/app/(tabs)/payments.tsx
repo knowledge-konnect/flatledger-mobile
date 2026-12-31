@@ -1,122 +1,116 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { MagnifyingGlassIcon, XIcon } from 'phosphor-react-native';
+import { CaretRightIcon, CheckCircleIcon } from 'phosphor-react-native';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { canEdit } from '@/api/client';
 import { getMaintenance, type MonthFlat } from '@/api/maintenance';
-import { IconButton } from '@/components/IconButton';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
-import { PaidStamp } from '@/components/PaidStamp';
-import { ProgressBar } from '@/components/ProgressBar';
 import { matches, SearchBox } from '@/components/SearchBox';
-import { StatusTag } from '@/components/StatusTag';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
-import { rupees } from '@/format';
-import { colors, space } from '@/theme';
+import { rupees, shortDay } from '@/format';
+import { colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.payments;
 
-const filters = {
-  all: () => true,
-  toPay: (flat: MonthFlat) => flat.state !== 'paid',
-  partPaid: (flat: MonthFlat) => flat.state === 'partPaid',
-  paid: (flat: MonthFlat) => flat.state === 'paid',
-};
-type Filter = keyof typeof filters;
+type List = 'toPay' | 'paid';
 
 export default function Payments() {
-  const { show = 'all' } = useLocalSearchParams<{ show?: Filter }>();
+  const { show } = useLocalSearchParams<{ show?: List }>();
   const [month, setMonth] = useState<string>(); // this month when empty
   const [search, setSearch] = useState('');
-  const [searching, setSearching] = useState(false);
   const { data, failed, load } = useLoad(useCallback(() => getMaintenance(month), [month]));
   if (!data || failed) return <Loading failed={failed} retry={load} />;
-  const flats = data.flats.filter((flat) => filters[show](flat) && matches(search, flat.number, flat.owner));
-
-  const toggleSearch = () => {
-    setSearching(!searching);
-    setSearch('');
+  const lists = {
+    toPay: data.flats.filter((flat) => flat.state !== 'paid'),
+    paid: data.flats.filter((flat) => flat.state === 'paid'),
   };
+  const amounts = {
+    toPay: lists.toPay.reduce((sum, flat) => sum + flat.toPay, 0),
+    paid: lists.paid.reduce((sum, flat) => sum + flat.paid, 0),
+  };
+  const open = show ?? (lists.toPay.length ? 'toPay' : 'paid');
 
   return (
     <SafeAreaView edges={['top']} style={styles.page}>
       <TopBar tab title={words.title}>
         <MonthSwitcher at={data} onChange={setMonth} />
       </TopBar>
-      <View style={styles.summary}>
-        <View style={styles.total}>
-          <Text style={{ flex: 1 }}>
-            <Text size="amount">{rupees(data.received)}</Text>
-            {words.received(rupees(data.billed))}
-          </Text>
-          {data.flats.length > 12 && <IconButton icon={searching ? XIcon : MagnifyingGlassIcon} label={searching ? text.closeSearch : text.openSearch} color={colors.green} onPress={toggleSearch} />}
-        </View>
-        <ProgressBar part={data.received} total={data.billed} />
-      </View>
-      <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
-          {(Object.keys(filters) as Filter[]).map((name) => {
-            const on = name === show;
+      <View style={styles.top}>
+        <View style={styles.tabs}>
+          {(['toPay', 'paid'] as const).map((name) => {
+            const on = name === open;
             return (
-              <Pressable key={name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => router.setParams({ show: name })} style={[styles.filter, on && styles.filterOn]}>
+              <Pressable key={name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => router.setParams({ show: name })} style={[styles.tab, on && styles.tabOn]}>
                 <Text size="strong" color={on ? colors.white : colors.text}>
-                  {`${words.filters[name]} ${data.flats.filter(filters[name]).length}`}
+                  {words[name](lists[name].length)}
                 </Text>
+                <Text color={on ? colors.mint : colors.muted}>{rupees(amounts[name])}</Text>
               </Pressable>
             );
           })}
-        </ScrollView>
-      </View>
-      {searching && (
-        <View style={styles.search}>
-          <SearchBox autoFocus value={search} onChange={setSearch} />
         </View>
-      )}
+        {data.flats.length > 12 && <SearchBox value={search} onChange={setSearch} />}
+      </View>
       <FlatList
-        data={flats}
+        data={lists[open].filter((flat) => matches(search, flat.number, flat.owner))}
         keyExtractor={(flat) => flat.id}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={styles.empty}>{search ? text.nothingFound : words.empty[show]}</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{search ? text.nothingFound : data.flats.length ? words.empty[open] : words.empty.all}</Text>}
         style={styles.list}
-        renderItem={({ item: flat, index }) => <Row flat={flat} index={index} />}
+        renderItem={({ item }) => <Row flat={item} />}
       />
     </SafeAreaView>
   );
 }
 
-function Row({ flat, index }: { flat: MonthFlat; index: number }) {
+function Row({ flat }: { flat: MonthFlat }) {
   const { id, number, owner, state, paid, oldDues, toPay, advance, paidOn, receipt } = flat;
+  const done = state === 'paid';
   const note = [state === 'partPaid' && words.paidSoFar(rupees(paid)), oldDues > 0 && words.oldDues(rupees(oldDues)), advance > 0 && words.advance(rupees(advance))].filter(Boolean).join(', ');
-  const open = () => router.push(state === 'paid' && receipt ? `/receipt/${receipt}` : canEdit() && state !== 'paid' ? `/pay/${id}` : `/flat/${id}`);
+  const open = () => router.push(done && receipt ? `/receipt/${receipt}` : canEdit() && !done ? `/pay/${id}` : `/flat/${id}`);
   return (
     <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
+      <View style={styles.number}>
+        <Text size="strong" color={colors.green}>
+          {number}
+        </Text>
+      </View>
       <View style={{ flex: 1 }}>
-        <Text size="strong">{[number, owner].filter(Boolean).join('  ')}</Text>
+        <Text>{owner || words.noName}</Text>
         {note !== '' && (
           <Text size="small" color={colors.muted}>
             {note}
           </Text>
         )}
       </View>
-      {state === 'paid' && paidOn ? <PaidStamp date={paidOn} tilt={index} /> : <StatusTag state={state} label={rupees(toPay)} />}
+      {done ? (
+        <>
+          <Text color={colors.green}>{paidOn && shortDay(paidOn)}</Text>
+          <CheckCircleIcon size={24} color={colors.green} weight="fill" />
+        </>
+      ) : (
+        <>
+          <Text size="strong">{rupees(toPay)}</Text>
+          <CaretRightIcon size={18} color={colors.muted} />
+        </>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
-  total: { flexDirection: 'row', alignItems: 'center', marginRight: -space.m },
-  summary: { gap: space.s, paddingHorizontal: space.l, paddingBottom: space.m },
-  filters: { gap: 6, paddingHorizontal: space.l, paddingBottom: space.m },
-  filter: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 9, borderRadius: 24, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
-  filterOn: { backgroundColor: colors.deepGreen, borderColor: colors.deepGreen },
-  search: { paddingHorizontal: space.l, paddingBottom: space.m },
+  top: { gap: space.m, paddingHorizontal: space.l, paddingBottom: space.m },
+  tabs: { flexDirection: 'row', gap: space.s },
+  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderWidth: 1, borderColor: colors.border, borderRadius: radius.m, backgroundColor: colors.card },
+  tabOn: { backgroundColor: colors.deepGreen, borderColor: colors.deepGreen },
   list: { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
-  row: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: 6, borderBottomWidth: 1, borderColor: colors.border },
+  row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.s, borderBottomWidth: 1, borderColor: colors.border },
+  number: { minWidth: 52, maxWidth: 96, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s, borderRadius: radius.s, backgroundColor: colors.mint },
   empty: { padding: space.xl, textAlign: 'center' },
 });

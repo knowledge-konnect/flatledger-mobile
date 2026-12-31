@@ -35,7 +35,7 @@ export default function Ready() {
         <Text size="title" accessibilityRole="header">
           {words.title(home.society)}
         </Text>
-        <Text color={colors.muted}>{words.body(home.flats)}</Text>
+        <Text color={colors.muted}>{words.body(home.paid.length)}</Text>
       </View>
     </PictureScreen>
   );

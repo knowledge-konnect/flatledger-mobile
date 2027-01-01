@@ -32,6 +32,11 @@ If GitHub cannot build, use [codemagic.io](https://codemagic.io): open this app,
 `src/api/client.ts` sends every call. It keeps the person logged in, and waits when the server is asleep.
 The app uses `https://flatledger-api.onrender.com`. For another server, start it with `EXPO_PUBLIC_API_URL=http://192.168.1.5:5080 npm start`.
 
+## Paying for a plan
+
+The Plan page makes an order and opens `https://www.flatledger.in/pay/<order>` in the browser. For another website, set `EXPO_PUBLIC_WEB_URL`.
+Google Play does not allow this, so build the Play Store app with `EXPO_PUBLIC_PAYING=off`. Then the page only shows the plan.
+
 ## Rules
 
 - Totals and balances come from the API. Screens only show them.

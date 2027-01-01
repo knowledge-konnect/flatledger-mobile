@@ -72,7 +72,7 @@ export default function More() {
         </View>
       ))}
       {plan && (
-        <View style={[styles.list, styles.row]}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/plan')} style={({ pressed }) => [styles.list, styles.row, pressed && { backgroundColor: colors.mint }]}>
           <IconBadge icon={CrownSimpleIcon} />
           <View style={{ flex: 1 }}>
             <Text size="strong">{text.plan.title}</Text>
@@ -80,7 +80,8 @@ export default function More() {
               {plan.ended ? text.plan.ended : plan.endsOn ? (plan.trial ? text.plan.trial : text.plan.paid)(fullDay(plan.endsOn)) : text.plan.active}
             </Text>
           </View>
-        </View>
+          <CaretRightIcon size={20} color={colors.muted} />
+        </Pressable>
       )}
       <View style={[styles.list, styles.row]}>
         <IconBadge icon={TranslateIcon} />

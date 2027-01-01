@@ -9,7 +9,6 @@ import { Loading } from '@/components/Loading';
 import { MoneyGraph } from '@/components/MoneyGraph';
 import { MoneyList } from '@/components/MoneyList';
 import { NextTask } from '@/components/NextTask';
-import { Pill } from '@/components/Pill';
 import { QuickActions } from '@/components/QuickActions';
 import { Rupees } from '@/components/Rupees';
 import { Screen } from '@/components/Screen';
@@ -22,7 +21,7 @@ import { text } from '@/en';
 import { monthName, monthYear, rupees, shortDay, updated } from '@/format';
 import { CaretRightIcon, CurrencyInrIcon, HandCoinsIcon } from '@/icons';
 import { homeName } from '@/saved';
-import { colors, space } from '@/theme';
+import { colors, radius, space, status } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.home;
@@ -51,7 +50,16 @@ export default function Home() {
             </Text>
             <Text color={colors.mint}>{[monthYear(home.month), oldFrom && updated(oldFrom)].filter(Boolean).join(', ')}</Text>
           </View>
-          {planNote && <Pill tone="due" title={planNote} />}
+          {planNote && (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/plan')} style={({ pressed }) => [styles.plan, pressed && { opacity: 0.6 }]}>
+              <Text size="strong" color={status.due.text} style={{ flex: 1 }}>
+                {planNote}
+              </Text>
+              <Text size="strong" color={colors.green}>
+                {text.plan.see}
+              </Text>
+            </Pressable>
+          )}
           <Pressable accessibilityRole="button" onPress={() => router.navigate('/payments')} style={styles.flats}>
             <Text size="title" color={colors.white}>
               {home.paid.every(Boolean) ? words.allPaid : words.flatsPaid(home.paid.filter(Boolean).length, home.paid.length)}
@@ -142,6 +150,7 @@ function Line({ name, note, amount, href }: { name: string; note?: string; amoun
 }
 
 const styles = StyleSheet.create({
+  plan: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card },
   flats: { gap: space.m, paddingBottom: space.s },
   money: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.xs },
   coin: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: colors.goldBack },

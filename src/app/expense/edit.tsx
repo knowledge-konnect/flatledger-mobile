@@ -11,6 +11,7 @@ import { LeaveGuard } from '@/components/LeaveGuard';
 import { Loading } from '@/components/Loading';
 import { SaveFooter } from '@/components/SaveFooter';
 import { Screen } from '@/components/Screen';
+import { SideRow } from '@/components/SideRow';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { typeIcon } from '@/components/typeIcon';
@@ -54,9 +55,11 @@ export default function EditExpense() {
       {!id && !changed && again.length > 0 && (
         <View style={{ gap: space.s }}>
           <Text size="strong">{words.again}</Text>
-          {again.map((one) => (
-            <Button key={one.id} title={`${one.note || one.vendor || nameOf(one.type)}, ${rupees(one.amount)}`} icon={typeIcon(one.type)} kind="small" onPress={() => change({ type: one.type, vendor: one.vendor, note: one.note, amount: one.amount })} />
-          ))}
+          <SideRow>
+            {again.map((one) => (
+              <Button key={one.id} title={`${(one.note || one.vendor || nameOf(one.type)).slice(0, 30)}, ${rupees(one.amount)}`} icon={typeIcon(one.type)} kind="small" onPress={() => change({ type: one.type, vendor: one.vendor, note: one.note, amount: one.amount })} />
+            ))}
+          </SideRow>
         </View>
       )}
       <TypePicker label={words.type} types={types} value={type} onChange={(code) => change({ type: code })} />

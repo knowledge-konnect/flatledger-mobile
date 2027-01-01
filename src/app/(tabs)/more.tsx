@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
 import { canEdit } from '@/api/client';
 import { getPlan } from '@/api/society';
+import { IconBadge } from '@/components/IconBadge';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
@@ -38,10 +39,10 @@ const help: Link[] = [
   { title: words.terms, icon: ScrollIcon, web: 'https://www.flatledger.in/terms' },
 ];
 
-function Row({ link: { title, note, icon: Icon, href, web }, first }: { link: Link; first: boolean }) {
+function Row({ link: { title, note, icon, href, web }, first }: { link: Link; first: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => (web ? Linking.openURL(web).catch(() => showToast(web.replace('mailto:', ''))) : href && router.push(href))} style={[styles.row, !first && styles.line]}>
-      <Icon size={26} color={colors.green} />
+    <Pressable accessibilityRole="button" onPress={() => (web ? Linking.openURL(web).catch(() => showToast(web.replace('mailto:', ''))) : href && router.push(href))} style={({ pressed }) => [styles.row, !first && styles.line, pressed && { backgroundColor: colors.mint }]}>
+      <IconBadge icon={icon} />
       <View style={{ flex: 1 }}>
         <Text size="strong">{title}</Text>
         {note && (
@@ -70,7 +71,7 @@ export default function More() {
       ))}
       {plan && (
         <View style={[styles.list, styles.row]}>
-          <CrownSimpleIcon size={26} color={colors.green} />
+          <IconBadge icon={CrownSimpleIcon} />
           <View style={{ flex: 1 }}>
             <Text size="strong">{text.plan.title}</Text>
             <Text size="small" color={plan.ended ? colors.red : colors.muted}>
@@ -80,7 +81,7 @@ export default function More() {
         </View>
       )}
       <View style={[styles.list, styles.row]}>
-        <TranslateIcon size={26} color={colors.green} />
+        <IconBadge icon={TranslateIcon} />
         <View style={{ flex: 1 }}>
           <Text size="strong">{words.language}</Text>
           <Text size="small" color={colors.muted}>
@@ -89,7 +90,7 @@ export default function More() {
         </View>
         <Text color={colors.muted}>{words.english}</Text>
       </View>
-      <Pressable accessibilityRole="button" onPress={leave} style={[styles.list, styles.row]}>
+      <Pressable accessibilityRole="button" onPress={leave} style={({ pressed }) => [styles.list, styles.row, pressed && { opacity: 0.6 }]}>
         <SignOutIcon size={26} color={colors.red} />
         <Text size="strong" color={colors.red}>
           {words.logOut}
@@ -100,7 +101,7 @@ export default function More() {
 }
 
 const styles = StyleSheet.create({
-  list: box,
+  list: { ...box, overflow: 'hidden' },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: 16, paddingVertical: space.s },
   line: { borderTopWidth: 1, borderColor: colors.border },
 });

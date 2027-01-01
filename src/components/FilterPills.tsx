@@ -1,13 +1,14 @@
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { SideRow } from '@/components/SideRow';
 import { Text } from '@/components/Text';
 import { colors, radius, space } from '@/theme';
 
 type Props<T extends string> = { options: { value: T; title: string }[]; value: T; onChange: (value: T) => void };
 
-// Shows part of a list. The row moves sideways when it does not fit.
+// Shows part of a list
 export function FilterPills<T extends string>({ options, value, onChange }: Props<T>) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" accessibilityRole="radiogroup" style={styles.list} contentContainerStyle={styles.pills}>
+    <SideRow accessibilityRole="radiogroup">
       {options.map((option) => {
         const on = option.value === value;
         return (
@@ -18,13 +19,11 @@ export function FilterPills<T extends string>({ options, value, onChange }: Prop
           </Pressable>
         );
       })}
-    </ScrollView>
+    </SideRow>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { flexGrow: 0, marginHorizontal: -space.l },
-  pills: { gap: space.s, paddingHorizontal: space.l },
   pill: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.card },
   on: { borderColor: colors.green, backgroundColor: colors.mint },
 });

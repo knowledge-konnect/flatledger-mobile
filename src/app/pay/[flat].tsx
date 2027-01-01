@@ -28,7 +28,7 @@ export default function Pay() {
   const [typed, setTyped] = useState<number | null>(); // full amount until changed
   const [chosen, setChosen] = useState<string>(); // the first way until changed
   const [date, setDate] = useState(today);
-  const amount = typed === undefined ? (data?.[0].toPay ?? null) : typed;
+  const amount = typed === undefined ? (data?.[0].toPay || null) : typed;
   const method = chosen ?? data?.[1][0]?.code ?? '';
   const [extra, setExtra] = useState(''); // asks before an advance is saved
   const { saving, send, question, clear } = useSavePayment((key, allowDuplicate) => savePayment({ flat: id, amount: amount ?? 0, date, method }, key, allowDuplicate));
@@ -43,7 +43,7 @@ export default function Pay() {
   return (
     <Screen header={<TopBar title={[text.flat(flat.number), flat.owner].filter(Boolean).join(', ')} />} footer={<SaveFooter saving={saving} title={words.save} missing={!amount && text.needAmount} onPress={save} />}>
       <LeaveGuard when={typed !== undefined && !saving.busy} />
-      <Text color={colors.muted}>{[thisMonth > 0 && words.forMonth(rupees(thisMonth), monthName(month)), oldDues > 0 && words.forOldDues(rupees(oldDues))].filter(Boolean).join(' + ')}</Text>
+      <Text color={colors.muted}>{[thisMonth > 0 && words.forMonth(rupees(thisMonth), monthName(month)), oldDues > 0 && words.forOldDues(rupees(oldDues))].filter(Boolean).join(' + ') || text.flatDetails.noDues}</Text>
       <View style={{ gap: space.s }}>
         <AmountInput label={words.amount} value={amount} onChange={setTyped} />
         <Text size="small" color={colors.muted} accessibilityLiveRegion="polite">

@@ -49,5 +49,6 @@ export { UserIcon } from 'phosphor-react-native/src/icons/User';
 export { UsersThreeIcon } from 'phosphor-react-native/src/icons/UsersThree';
 export { WhatsappLogoIcon } from 'phosphor-react-native/src/icons/WhatsappLogo';
 export { WifiHighIcon } from 'phosphor-react-native/src/icons/WifiHigh';
+export { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
 export { WrenchIcon } from 'phosphor-react-native/src/icons/Wrench';
 export { XIcon } from 'phosphor-react-native/src/icons/X';

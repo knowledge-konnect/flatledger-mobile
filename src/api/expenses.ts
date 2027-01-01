@@ -18,9 +18,14 @@ export type MonthExpenses = { month: string; earlier?: string; later?: string; t
 
 const names: Record<string, string> = text.expenseTypes;
 
+let types: ExpenseType[] | undefined; // the same for every society, so asked only once
+
 export async function getExpenseTypes(): Promise<ExpenseType[]> {
-  const { categories } = await api<{ categories: { code: string; displayName: string }[] }>('/expenses/categories');
-  return categories.map(({ code, displayName }) => ({ code, name: names[code] ?? displayName }));
+  if (!types) {
+    const { categories } = await api<{ categories: { code: string; displayName: string }[] }>('/expenses/categories');
+    types = categories.map(({ code, displayName }) => ({ code, name: names[code] ?? displayName }));
+  }
+  return types;
 }
 
 // For a new expense: the types used most come first and Other comes last, and last month's expenses
@@ -30,7 +35,7 @@ export async function getNewExpense() {
   const used = (code: string) => [...now.expenses, ...before.expenses].filter((one) => one.type === code).length - (/^other/.test(code) ? 1000 : 0);
   const same = (a: Expense) => (b: Expense) => a.type === b.type && a.vendor === b.vendor && a.note === b.note;
   return {
-    types: types.sort((a, b) => used(b.code) - used(a.code)),
+    types: [...types].sort((a, b) => used(b.code) - used(a.code)),
     again: before.expenses.filter((one) => !now.expenses.some(same(one))).slice(0, 3),
   };
 }
@@ -46,8 +51,8 @@ export const totalByType = (expenses: Expense[], types: ExpenseType[]): SpentOn[
 
 type ApiExpense = { publicId: string; dateIncurred: string; categoryCode: string; vendor?: string; description?: string; amount: number };
 
-export async function getExpenses(asked?: string): Promise<MonthExpenses> {
-  const at = monthsAround(asked, (await getSociety()).firstDay);
+export async function getExpenses(asked?: string, society = getSociety()): Promise<MonthExpenses> {
+  const at = monthsAround(asked, (await society).firstDay);
   const lastDay = addDays(`${at.month}-01`, -1, 1);
   const { expenses } = await api<{ expenses: ApiExpense[] }>(`/expenses/range?startDate=${at.month}-01&endDate=${lastDay < today() ? lastDay : today()}`);
   return {

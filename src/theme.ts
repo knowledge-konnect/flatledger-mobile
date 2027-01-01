@@ -24,6 +24,7 @@ export const status = {
   paid: { text: '#065F46', back: '#D1FAE5' },
   partPaid: { text: '#92400E', back: '#FEF3C7' },
   due: { text: '#9F1239', back: '#FFE4E6' },
+  plain: { text: colors.muted, back: colors.shape },
 };
 
 export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 32 };

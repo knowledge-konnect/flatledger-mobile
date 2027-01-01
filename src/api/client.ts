@@ -78,11 +78,12 @@ async function sendPatiently(path: string, request: Request = {}) {
   try {
     while (true) {
       try {
-        return await sendOnce(path, request);
+        const answer = await sendOnce(path, request);
+        if (answer.status !== 429 || Date.now() - started > 90_000) return answer; // 429: too many requests in one minute
       } catch (error) {
         if (Date.now() - started > 90_000) throw error;
-        await wait(3);
       }
+      await wait(3);
     }
   } finally {
     clearTimeout(slow);

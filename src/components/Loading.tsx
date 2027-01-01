@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { IconBadge } from '@/components/IconBadge';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { WifiSlashIcon } from '@/icons';
 import { colors, radius, space } from '@/theme';
 
 // Grey shapes of a page while it loads, or a way to try again
@@ -11,6 +13,7 @@ export function Loading({ failed, retry }: { failed: boolean; retry: () => void 
   if (!failed) return <Shapes />;
   return (
     <View style={styles.failed}>
+      <IconBadge icon={WifiSlashIcon} />
       <Text style={{ textAlign: 'center' }}>{text.loadFailed}</Text>
       <Button title={text.tryAgain} onPress={retry} />
     </View>

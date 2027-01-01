@@ -7,6 +7,7 @@ import { getMaintenance, type MonthFlat } from '@/api/maintenance';
 import { Button } from '@/components/Button';
 import { Empty } from '@/components/Empty';
 import { FilterPills } from '@/components/FilterPills';
+import { FlatNumber } from '@/components/FlatNumber';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { matches, SearchBox } from '@/components/SearchBox';
@@ -100,11 +101,7 @@ function Row({ flat }: { flat: MonthFlat }) {
   const open = () => router.push(done && receipt ? `/receipt/${receipt}` : canEdit() && !done ? `/pay/${id}` : `/flat/${id}`);
   return (
     <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
-      <View style={styles.number}>
-        <Text size="strong" color={colors.green}>
-          {number}
-        </Text>
-      </View>
+      <FlatNumber number={number} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text numberOfLines={1} color={owner ? colors.text : colors.muted}>
           {owner || words.noName}
@@ -143,7 +140,6 @@ const styles = StyleSheet.create({
   tabOn: { borderColor: colors.deepGreen, backgroundColor: colors.deepGreen },
   list: { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.s, borderBottomWidth: 1, borderColor: colors.border },
-  number: { minWidth: 52, maxWidth: 96, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s, borderRadius: radius.s, backgroundColor: colors.mint },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   action: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   empty: { padding: space.xl, textAlign: 'center' },

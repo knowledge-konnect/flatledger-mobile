@@ -35,13 +35,14 @@ type ApiDashboard = {
 };
 
 export async function getHome(): Promise<Home> {
+  const society = getSociety();
   const [month, { snapshot, trends, recent_activity: recent }, bill, { deletionDate, firstDay }, plan, { expenses }, types] = await Promise.all([
     getMaintenance(),
     api<ApiDashboard>(`/dashboard?startDate=${today().slice(0, 7)}-01&endDate=${today()}`), // without dates it adds up all months
     getBill(),
-    getSociety(),
+    society,
     getPlan(),
-    getExpenses(),
+    getExpenses(undefined, society),
     getExpenseTypes(),
   ]);
   const months = trends

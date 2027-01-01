@@ -49,6 +49,7 @@ export {
   UsersThreeIcon,
   WhatsappLogoIcon,
   WifiHighIcon,
+  WifiSlashIcon,
   WrenchIcon,
   XIcon,
 } from 'phosphor-react-native';

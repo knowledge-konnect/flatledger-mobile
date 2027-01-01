@@ -1,5 +1,6 @@
 import { type Href, router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { IconBadge } from '@/components/IconBadge';
 import { Sheet } from '@/components/Sheet';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
@@ -17,7 +18,7 @@ const items: { title: string; note: string; icon: Icon; href: Href }[] = [
 export function AddMenu({ open, close }: { open: boolean; close: () => void }) {
   return (
     <Sheet title={words.title} open={open} close={close}>
-        {items.map(({ title, note, icon: Icon, href }) => (
+        {items.map(({ title, note, icon, href }) => (
           <Pressable
             key={title}
             accessibilityRole="button"
@@ -25,9 +26,9 @@ export function AddMenu({ open, close }: { open: boolean; close: () => void }) {
               close();
               router.navigate(href);
             }}
-            style={styles.row}
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
           >
-            <Icon size={28} color={colors.green} />
+            <IconBadge icon={icon} />
             <View style={{ flex: 1 }}>
               <Text size="strong">{title}</Text>
               <Text size="small" color={colors.muted}>

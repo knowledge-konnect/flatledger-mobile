@@ -12,6 +12,8 @@ export type Entry = { date: string; amount: number; flat?: Pick<MonthFlat, 'id' 
 export type Home = {
   society: string;
   month: string; // 2027-01
+  earlier?: string;
+  later?: string;
   billed: number;
   received: number;
   paid: boolean[]; // one for each flat
@@ -34,15 +36,16 @@ type ApiDashboard = {
   recent_activity: { date: string; type: 'payment' | 'expense'; amount: number; description: string }[]; // a flat number for payments
 };
 
-export async function getHome(): Promise<Home> {
+export async function getHome(asked = today().slice(0, 7)): Promise<Home> {
+  const lastDay = addDays(`${asked}-01`, -1, 1);
   const society = getSociety();
   const [month, { snapshot, trends, recent_activity: recent }, bill, { deletionDate, firstDay }, plan, { expenses }, types] = await Promise.all([
-    getMaintenance(),
-    api<ApiDashboard>(`/dashboard?startDate=${today().slice(0, 7)}-01&endDate=${today()}`), // without dates it adds up all months
+    getMaintenance(asked),
+    api<ApiDashboard>(`/dashboard?startDate=${asked}-01&endDate=${lastDay < today() ? lastDay : today()}`), // without dates it adds up all months
     getBill(),
     society,
     getPlan(),
-    getExpenses(undefined, society),
+    getExpenses(asked, society),
     getExpenseTypes(),
   ]);
   const months = trends
@@ -55,6 +58,8 @@ export async function getHome(): Promise<Home> {
   return {
     society: month.society,
     month: month.month,
+    earlier: month.earlier,
+    later: month.later,
     billed: month.billed,
     received: month.received,
     paid: month.flats.map((flat) => flat.state === 'paid'),

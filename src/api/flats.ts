@@ -20,6 +20,7 @@ export type FlatDetails = {
   toPay: number; // old dues included
   oldDues: number;
   advance: number;
+  unpaid: { month?: string; amount: number }[]; // oldest first. Without a month it is the old balance from setup
   payments: { id: string; date: string; method: string; amount: number }[]; // maintenance only, newest first
 };
 
@@ -55,11 +56,14 @@ export const getFlats = async (): Promise<Flat[]> => (await api<{ flats: ApiFlat
 
 type ApiPayment = { receiptId?: string; publicId: string; paymentDate: string; paymentModeName?: string; amount: number; category?: string; isReversed?: boolean };
 
+type ApiLedger = { bills: { period: string; balanceAmount: number }[]; openingBalances: { remainingAmount: number }[] };
+
 export async function getFlat(id: string): Promise<FlatDetails> {
-  const [flat, month, { payments }] = await Promise.all([
+  const [flat, month, { payments }, ledger] = await Promise.all([
     api<ApiFlat>(`/flats/${id}`),
     getMaintenance(),
     api<{ payments: ApiPayment[] }>(`/maintenance-payments/flat/${id}`),
+    api<ApiLedger>(`/flats/${id}/ledger`),
   ]);
   const now = month.flats.find((one) => one.id === id);
 
@@ -78,6 +82,10 @@ export async function getFlat(id: string): Promise<FlatDetails> {
     toPay: now?.toPay ?? 0,
     oldDues: now?.oldDues ?? 0,
     advance: now?.advance ?? 0,
+    unpaid: [
+      { amount: ledger.openingBalances.reduce((sum, one) => sum + Math.max(0, one.remainingAmount), 0) },
+      ...ledger.bills.map((bill) => ({ month: bill.period, amount: bill.balanceAmount })).sort((a, b) => a.month.localeCompare(b.month)),
+    ].filter(({ amount }) => amount > 0),
     payments: [...byReceipt.values()].sort((a, b) => b.date.localeCompare(a.date)),
   };
 }

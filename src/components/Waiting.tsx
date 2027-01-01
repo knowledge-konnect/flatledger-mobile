@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,12 +8,19 @@ import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { colors, space } from '@/theme';
 
-// Shown above any screen while the server is slow to answer
-export function Waiting() {
+// True while the server is slow to answer
+export function useWaiting() {
   const [waiting, setWaiting] = useState(false);
-  const { top } = useSafeAreaInsets();
   useEffect(() => onWaiting(setWaiting), []);
-  if (!waiting) return null;
+  return waiting;
+}
+
+// Shown above any screen, but not above the opening one, which says it itself
+export function Waiting() {
+  const waiting = useWaiting();
+  const { top } = useSafeAreaInsets();
+  const opening = usePathname() === '/';
+  if (!waiting || opening) return null;
   return (
     <View accessibilityLiveRegion="polite" style={[styles.strip, { paddingTop: top + space.s }]}>
       <BusyWindows />

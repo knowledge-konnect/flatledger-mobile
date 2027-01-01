@@ -14,7 +14,7 @@ export function AmountInput({ label, value, onChange, small = false, autoFocus }
   };
   return (
     <View style={[styles.box, small ? styles.smallBox : styles.bigBox, focused && { borderColor: colors.green }]}>
-      <Text size={small ? 'strong' : 'hero'} color={colors.muted}>
+      <Text size={small ? 'strong' : 'title'} color={colors.muted}>
         ₹
       </Text>
       <TextInput
@@ -36,9 +36,9 @@ export function AmountInput({ label, value, onChange, small = false, autoFocus }
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: colors.fieldBorder, borderRadius: radius.m, backgroundColor: colors.card },
-  bigBox: { minHeight: 76, paddingHorizontal: 16, gap: 8 },
+  bigBox: { minHeight: 64, paddingHorizontal: 16, gap: 8 },
   smallBox: { width: 128, minHeight: 48, paddingLeft: 12, gap: 4 },
   input: { flex: 1, minWidth: 0, alignSelf: 'stretch', fontFamily: fonts.bold, color: colors.text },
-  bigInput: { fontSize: 36 },
+  bigInput: { fontSize: 30 },
   smallInput: { fontSize: 16 },
 });

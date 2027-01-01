@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
 import { getExpenses, getExpenseTypes, totalByType } from '@/api/expenses';
@@ -18,11 +18,12 @@ import { text } from '@/en';
 import { day, rupees } from '@/format';
 import { PlusIcon } from '@/icons';
 import { useLoad } from '@/useLoad';
+import { useMonth } from '@/useMonth';
 
 const words = text.expenses;
 
 export default function Expenses() {
-  const [month, setMonth] = useState<string>(); // this month when empty
+  const [month, setMonth] = useMonth();
   const { data, failed, load, pull } = useLoad(useCallback(() => Promise.all([getExpenses(month), getExpenseTypes()]), [month]), month ? undefined : 'expenses');
   if (!data || failed) return <Loading failed={failed} retry={load} />;
   const [spent, types] = data;

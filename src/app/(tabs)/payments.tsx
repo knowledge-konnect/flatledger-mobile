@@ -20,6 +20,7 @@ import { rupees, shortDay } from '@/format';
 import { CaretRightIcon, ShareNetworkIcon } from '@/icons';
 import { box, colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
+import { useMonth } from '@/useMonth';
 
 const words = text.payments;
 
@@ -30,7 +31,7 @@ const fits = (flat: MonthFlat, filter: Filter) => filter === 'all' || (filter ==
 
 export default function Payments() {
   const { show } = useLocalSearchParams<{ show?: List }>();
-  const [month, setMonth] = useState<string>(); // this month when empty
+  const [month, setMonth] = useMonth();
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState<Filter>('all');
   const { data, failed, load, pull } = useLoad(useCallback(() => getMaintenance(month), [month]), month ? undefined : 'payments');
@@ -88,17 +89,17 @@ export default function Payments() {
         }
         style={styles.list}
         contentContainerStyle={{ paddingBottom: space.xl }}
-        renderItem={({ item }) => <Row flat={item} />}
+        renderItem={({ item }) => <Row flat={item} month={data.later ? data.month : ''} />}
       />
     </SafeAreaView>
   );
 }
 
-function Row({ flat }: { flat: MonthFlat }) {
+function Row({ flat, month }: { flat: MonthFlat; month: string }) {
   const { id, number, owner, state, paid, oldDues, toPay, advance, paidOn, receipt } = flat;
   const done = state === 'paid';
   const action = done ? receipt && words.receipt : canEdit() && words.record;
-  const open = () => router.push(done && receipt ? `/receipt/${receipt}` : canEdit() && !done ? `/pay/${id}` : `/flat/${id}`);
+  const open = () => router.push(done && receipt ? `/receipt/${receipt}` : canEdit() && !done ? `/pay/${id}?month=${month}` : `/flat/${id}`);
   return (
     <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
       <FlatNumber number={number} />

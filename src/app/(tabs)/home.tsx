@@ -1,4 +1,5 @@
 import { type Href, router } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
 import { type Entry, getHome } from '@/api/home';
@@ -8,6 +9,7 @@ import { DuePill } from '@/components/DuePill';
 import { Loading } from '@/components/Loading';
 import { MoneyGraph } from '@/components/MoneyGraph';
 import { MoneyList } from '@/components/MoneyList';
+import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { NextTask } from '@/components/NextTask';
 import { QuickActions } from '@/components/QuickActions';
 import { Rupees } from '@/components/Rupees';
@@ -16,13 +18,14 @@ import { ShareReminder } from '@/components/ShareReminder';
 import { Text } from '@/components/Text';
 import { typeIcon } from '@/components/typeIcon';
 import { Windows } from '@/components/Windows';
-import { addDays, daysUntil, dueDate } from '@/dates';
+import { addDays, daysUntil, dueDate, today } from '@/dates';
 import { text } from '@/en';
-import { monthName, monthYear, rupees, shortDay, updated } from '@/format';
+import { day, monthName, rupees, shortDay, updated } from '@/format';
 import { CaretRightIcon, CurrencyInrIcon, HandCoinsIcon } from '@/icons';
 import { homeName } from '@/saved';
 import { colors, radius, space, status } from '@/theme';
 import { useLoad } from '@/useLoad';
+import { useMonth } from '@/useMonth';
 
 const words = text.home;
 
@@ -33,8 +36,10 @@ const pathOf = ({ flat, expense }: Entry): Href => {
 };
 
 export default function Home() {
-  const { data: home, oldFrom, failed, load, pull } = useLoad(getHome, homeName);
+  const [month, setMonth] = useMonth();
+  const { data: home, oldFrom, failed, load, pull } = useLoad(useCallback(() => getHome(month), [month]), month ? undefined : homeName);
   if (!home || failed) return <Loading failed={failed} retry={load} />;
+  const isNow = home.month === today().slice(0, 7); // reminders are only for this month
   const { trial, ended, endsOn } = home.plan;
   const daysLeft = endsOn && daysUntil(endsOn);
   const planNote = ended ? text.plan.hasEnded : typeof daysLeft === 'number' && daysLeft <= 7 && text.plan.endsSoon(trial, daysLeft);
@@ -48,9 +53,16 @@ export default function Home() {
             <Text size="heading" color={colors.white} accessibilityRole="header" numberOfLines={2}>
               {home.society}
             </Text>
-            <Text color={colors.mint}>{[monthYear(home.month), oldFrom && updated(oldFrom)].filter(Boolean).join(', ')}</Text>
+            <View style={styles.month}>
+              <MonthSwitcher at={home} color={colors.white} onChange={setMonth} />
+            </View>
+            {oldFrom && (
+              <Text size="small" color={colors.mint}>
+                {updated(oldFrom)}
+              </Text>
+            )}
           </View>
-          {planNote && (
+          {isNow && planNote && (
             <Pressable accessibilityRole="button" onPress={() => router.push('/plan')} style={({ pressed }) => [styles.plan, pressed && { opacity: 0.6 }]}>
               <Text size="strong" color={status.due.text} style={{ flex: 1 }}>
                 {planNote}
@@ -60,7 +72,7 @@ export default function Home() {
               </Text>
             </Pressable>
           )}
-          <Pressable accessibilityRole="button" onPress={() => router.navigate('/payments')} style={styles.flats}>
+          <Pressable accessibilityRole="button" onPress={() => router.navigate(`/payments?month=${home.month}`)} style={styles.flats}>
             <Text size="title" color={colors.white}>
               {home.paid.every(Boolean) ? words.allPaid : words.flatsPaid(home.paid.filter(Boolean).length, home.paid.length)}
             </Text>
@@ -70,18 +82,20 @@ export default function Home() {
               <Amount name={words.due} amount={home.due} />
             </View>
           </Pressable>
-          <View style={{ gap: space.m }}>
-            {home.billed && !home.paid.every(Boolean) && <DuePill date={dueDate(home.month, home.dueDay)} />}
-            <NextTask home={home} />
-          </View>
+          {isNow && (
+            <View style={{ gap: space.m }}>
+              {home.billed && !home.paid.every(Boolean) && <DuePill date={dueDate(home.month, home.dueDay)} />}
+              <NextTask home={home} />
+            </View>
+          )}
         </>
       }
     >
       <QuickActions />
 
-      <DeletionNotice date={home.deletionDate} />
+      {isNow && <DeletionNotice date={home.deletionDate} />}
 
-      <ShareReminder months={home.months} />
+      {isNow && <ShareReminder months={home.months} />}
 
       <Card>
         <View style={styles.money}>
@@ -89,13 +103,13 @@ export default function Home() {
             <CurrencyInrIcon size={26} color={colors.goldText} weight="bold" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text color={colors.muted}>{words.moneyLeft}</Text>
+            <Text color={colors.muted}>{isNow ? words.moneyLeft : words.moneyLeftOn(day(addDays(`${home.month}-01`, -1, 1)))}</Text>
             <Rupees size="hero" numberOfLines={1} adjustsFontSizeToFit amount={home.moneyLeft} />
           </View>
         </View>
         <View>
-          <Line name={words.spent(monthName(home.month))} amount={home.spent} note={home.spentBefore === undefined ? undefined : words.spentBefore(rupees(home.spentBefore), monthName(addDays(`${home.month}-01`, 0, -1)))} href="/expenses" />
-          <Line name={words.otherIncome} amount={home.otherIncome} href="/income" />
+          <Line name={words.spent(monthName(home.month))} amount={home.spent} note={home.spentBefore === undefined ? undefined : words.spentBefore(rupees(home.spentBefore), monthName(addDays(`${home.month}-01`, 0, -1)))} href={`/expenses?month=${home.month}`} />
+          <Line name={words.otherIncome} amount={home.otherIncome} href={`/income?month=${home.month}`} />
         </View>
       </Card>
 
@@ -151,6 +165,7 @@ function Line({ name, note, amount, href }: { name: string; note?: string; amoun
 
 const styles = StyleSheet.create({
   plan: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.m, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card },
+  month: { flexDirection: 'row', marginLeft: -space.m },
   flats: { gap: space.m, paddingBottom: space.s },
   money: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingBottom: space.xs },
   coin: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: colors.goldBack },

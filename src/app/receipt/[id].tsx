@@ -27,7 +27,7 @@ function message({ kind, society, flat, amount, date, method, stillToPay }: Rece
 }
 
 export default function ReceiptScreen() {
-  const { id, saved } = useLocalSearchParams<{ id: string; saved?: string }>();
+  const { id, saved, month } = useLocalSearchParams<{ id: string; saved?: string; month?: string }>();
   const { data: receipt, failed, load } = useLoad(useCallback(() => getReceipt(id), [id]));
   const undoing = useSave();
   if (!receipt || failed) return <Loading failed={failed} retry={load} />;
@@ -36,7 +36,7 @@ export default function ReceiptScreen() {
   const isIncome = kind !== 'maintenance';
   const stillToPay = isIncome ? 0 : receipt.stillToPay;
   const close = () => (router.canGoBack() ? router.back() : router.replace('/payments'));
-  const undo = () => undoing.run(() => undoPayment(id), () => (saved ? router.replace(flat && !isIncome ? `/pay/${flat.id}` : '/income/new') : close()));
+  const undo = () => undoing.run(() => undoPayment(id), () => (saved ? router.replace(flat && !isIncome ? `/pay/${flat.id}?month=${month ?? ''}` : '/income/new') : close()));
 
   return (
     <Screen
@@ -54,7 +54,7 @@ export default function ReceiptScreen() {
             </Text>
           )}
           {flat && <WhatsAppButton title={words.send} flat={flat} message={(name) => message(receipt, name)} />}
-          {saved && flat && !isIncome && <NextFlat after={flat.id} />}
+          {saved && flat && !isIncome && <NextFlat after={flat.id} month={month || receipt.bills[receipt.bills.length - 1]?.month} />}
           {saved ? <Button title={words.done} kind="link" onPress={close} /> : canEdit() && <ConfirmButton title={isIncome ? words.removeIncome : words.remove} question={flat && !isIncome ? words.sure(flat.number, rupees(receipt.amount)) : words.sureIncome} onConfirm={undo} />}
         </View>
       }

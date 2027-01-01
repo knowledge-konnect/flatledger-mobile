@@ -34,9 +34,11 @@ export const onLoggedOut = (listener: () => void) => {
   loggedOut = listener;
 };
 
-let showWaiting: (waiting: boolean) => void = () => {};
-export const onWaiting = (listener: typeof showWaiting) => {
-  showWaiting = listener;
+const waitingListeners = new Set<(waiting: boolean) => void>();
+const showWaiting = (waiting: boolean) => waitingListeners.forEach((listener) => listener(waiting));
+export const onWaiting = (listener: (waiting: boolean) => void) => {
+  waitingListeners.add(listener);
+  return () => void waitingListeners.delete(listener);
 };
 
 const wait = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000));

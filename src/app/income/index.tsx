@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
 import { getIncome } from '@/api/income';
@@ -15,11 +15,12 @@ import { text } from '@/en';
 import { day, rupees } from '@/format';
 import { PlusIcon } from '@/icons';
 import { useLoad } from '@/useLoad';
+import { useMonth } from '@/useMonth';
 
 const words = text.income;
 
 export default function Income() {
-  const [month, setMonth] = useState<string>(); // this month when empty
+  const [month, setMonth] = useMonth();
   const { data, failed, load, pull } = useLoad(useCallback(() => getIncome(month), [month]));
   if (!data || failed) return <Loading failed={failed} retry={load} />;
   return (

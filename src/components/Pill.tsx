@@ -8,7 +8,7 @@ export type Tone = keyof typeof status;
 export function Pill({ title, tone }: { title: string; tone: Tone }) {
   return (
     <View style={{ alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: space.s, paddingVertical: 2, borderRadius: radius.s, backgroundColor: status[tone].back }}>
-      <Text size="small" color={status[tone].text}>
+      <Text size="small" maxFontSizeMultiplier={1.1} color={status[tone].text}>
         {title}
       </Text>
     </View>

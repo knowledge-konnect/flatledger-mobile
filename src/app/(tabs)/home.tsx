@@ -9,6 +9,7 @@ import { Loading } from '@/components/Loading';
 import { MoneyGraph } from '@/components/MoneyGraph';
 import { MoneyList } from '@/components/MoneyList';
 import { NextTask } from '@/components/NextTask';
+import { Pill } from '@/components/Pill';
 import { QuickActions } from '@/components/QuickActions';
 import { Rupees } from '@/components/Rupees';
 import { Screen } from '@/components/Screen';
@@ -20,6 +21,7 @@ import { addDays, daysUntil, dueDate } from '@/dates';
 import { text } from '@/en';
 import { monthName, monthYear, rupees, shortDay, updated } from '@/format';
 import { CaretRightIcon, CurrencyInrIcon, HandCoinsIcon } from '@/icons';
+import { homeName } from '@/saved';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
@@ -32,39 +34,44 @@ const pathOf = ({ flat, expense }: Entry): Href => {
 };
 
 export default function Home() {
-  const { data: home, oldFrom, failed, load, pull } = useLoad(getHome, 'home2');
+  const { data: home, oldFrom, failed, load, pull } = useLoad(getHome, homeName);
   if (!home || failed) return <Loading failed={failed} retry={load} />;
   const { trial, ended, endsOn } = home.plan;
   const daysLeft = endsOn && daysUntil(endsOn);
   const planNote = ended ? text.plan.hasEnded : typeof daysLeft === 'number' && daysLeft <= 7 && text.plan.endsSoon(trial, daysLeft);
   return (
-    <Screen inTabs pull={pull}>
-      <View>
-        <Text size="heading" accessibilityRole="header" numberOfLines={2}>
-          {home.society}
-        </Text>
-        <Text color={colors.muted}>{[monthYear(home.month), oldFrom && updated(oldFrom)].filter(Boolean).join(', ')}</Text>
-        {planNote && <Text color={colors.red}>{planNote}</Text>}
-      </View>
+    <Screen
+      inTabs
+      pull={pull}
+      top={
+        <>
+          <View>
+            <Text size="heading" color={colors.white} accessibilityRole="header" numberOfLines={2}>
+              {home.society}
+            </Text>
+            <Text color={colors.mint}>{[monthYear(home.month), oldFrom && updated(oldFrom)].filter(Boolean).join(', ')}</Text>
+          </View>
+          {planNote && <Pill tone="due" title={planNote} />}
+          <Pressable accessibilityRole="button" onPress={() => router.navigate('/payments')} style={styles.flats}>
+            <Text size="title" color={colors.white}>
+              {home.paid.every(Boolean) ? words.allPaid : words.flatsPaid(home.paid.filter(Boolean).length, home.paid.length)}
+            </Text>
+            <Windows paid={home.paid} />
+            <View style={styles.amounts}>
+              <Amount name={words.received(monthName(home.month))} amount={home.received} />
+              <Amount name={words.due} amount={home.due} />
+            </View>
+          </Pressable>
+          <View style={{ gap: space.m }}>
+            {home.billed && !home.paid.every(Boolean) && <DuePill date={dueDate(home.month, home.dueDay)} />}
+            <NextTask home={home} />
+          </View>
+        </>
+      }
+    >
+      <QuickActions />
 
       <DeletionNotice date={home.deletionDate} />
-
-      <Card dark>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/payments')} style={styles.flats}>
-          <Text size="title" color={colors.white}>
-            {home.paid.every(Boolean) ? words.allPaid : words.flatsPaid(home.paid.filter(Boolean).length, home.paid.length)}
-          </Text>
-          <Windows paid={home.paid} />
-          <View style={styles.amounts}>
-            <Amount name={words.received(monthName(home.month))} amount={home.received} />
-            <Amount name={words.due} amount={home.due} />
-          </View>
-        </Pressable>
-        {home.billed && !home.paid.every(Boolean) && <DuePill date={dueDate(home.month, home.dueDay)} />}
-        <NextTask home={home} />
-      </Card>
-
-      <QuickActions />
 
       <ShareReminder months={home.months} />
 

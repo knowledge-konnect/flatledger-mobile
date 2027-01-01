@@ -3,44 +3,50 @@ import { colors, fonts } from '@/theme';
 
 // The order in which windows light up while the name is typed
 const lightOrder = [3, 7, 0, 5, 9, 4, 1, 8, 6, 2];
+const stars = [[22, 30], [58, 74], [104, 22], [340, 24], [376, 62], [14, 118]];
 const leaves = 'M0-26C-2-46-14-54-20-56C-22-42-14-32 0-26zM0-26C0-50 6-66 14-72C20-56 14-38 0-26zM0-26C8-40 18-44 26-44C24-32 14-26 0-26z';
-const line = { stroke: colors.text, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 function Plant({ x, flip = 1 }: { x: number; flip?: 1 | -1 }) {
   return (
-    <G transform={`translate(${x} 240) scale(${flip} 1)`} {...line}>
-      <Path d={leaves} fill={colors.brand} />
+    <G transform={`translate(${x} 240) scale(${flip} 1)`}>
+      <Path d={leaves} fill={colors.progress} />
       <Path d="M-15-28H15L11 0H-11z" fill={colors.white} />
     </G>
   );
 }
 
-export function SocietyBuilding({ name, placeholder }: { name: string; placeholder: string }) {
+// The society in the evening. Windows light up while the name is typed.
+export function SocietyBuilding({ name, placeholder = name }: { name: string; placeholder?: string }) {
   const board = name || placeholder;
   const size = Math.max(11, Math.min(24, 480 / board.length));
   const width = Math.max(180, Math.min(320, board.length * size * 0.6 + 40));
   return (
     <Svg width="100%" height="100%" viewBox="0 0 390 252" accessibilityLabel={board}>
-      <G {...line} fill="none">
-        <Path d="M14 240H376M64 66H326M130 66V52M260 66V52" />
-        <Rect x={74} y={66} width={242} height={174} fill={colors.white} />
-        {lightOrder.map((turn, i) => {
-          const x = 92 + (i % 5) * 45;
-          const y = i < 5 ? 82 : 128;
-          return <Rect key={i} x={x} y={y} width={26} height={28} rx={3} fill={turn < name.length ? colors.progress : colors.page} />;
-        })}
-        <Path d="M168 240V190H222V240z" fill={colors.green} />
-        <Path d="M195 190V240M156 182H234" />
-        <Rect x={92} y={184} width={46} height={28} rx={3} fill={colors.mint} />
-        <Rect x={252} y={184} width={46} height={28} rx={3} fill={colors.mint} />
-        <Path d="M115 184V212M275 184V212M20 96C28 82 38 84 34 93C30 101 24 92 34 87C44 82 52 86 56 93M34 40V52M28 46H40" />
-        <Circle cx={362} cy={30} r={5} />
-        <Path d="M352 72Q353.500 79.500 361 81Q353.500 82.500 352 90Q350.500 82.500 343 81Q350.500 79.500 352 72z" fill={colors.white} />
-        <Rect x={195 - width / 2} y={4} width={width} height={50} rx={8} fill={colors.deepGreen} />
-      </G>
+      {stars.map(([x, y]) => (
+        <Circle key={x} cx={x} cy={y} r={1.8} fill={colors.mint} />
+      ))}
+      <Circle cx={340} cy={96} r={34} fill={colors.gold} />
+      <Circle cx={340} cy={96} r={26} fill="none" stroke={colors.goldBack} strokeWidth={2} />
+      <Path d="M0 240V190H30V172H62V240zM330 240V180H356V200H390V240z" fill={colors.deepGreen} opacity={0.35} />
+      <Path d="M130 66V52M260 66V52" stroke={colors.mint} strokeWidth={4} />
+      <Rect x={74} y={66} width={242} height={174} rx={4} fill={colors.white} />
+      <Rect x={64} y={62} width={262} height={10} rx={3} fill={colors.goldBack} />
+      <Rect x={74} y={170} width={242} height={4} fill={colors.shape} />
+      {lightOrder.map((turn, i) => {
+        const x = 92 + (i % 5) * 45;
+        const y = i < 5 ? 84 : 128;
+        return <Rect key={i} x={x} y={y} width={26} height={30} rx={3} fill={turn < name.length ? colors.gold : colors.dot} />;
+      })}
+      <Path d="M168 240V190H222V240z" fill={colors.green} />
+      <Path d="M195 190V240" stroke={colors.deepGreen} strokeWidth={2} />
+      <Rect x={156} y={180} width={78} height={8} rx={3} fill={colors.deepGreen} />
+      <Rect x={92} y={186} width={46} height={28} rx={3} fill={colors.goldBack} />
+      <Rect x={252} y={186} width={46} height={28} rx={3} fill={colors.goldBack} />
+      <Rect x={0} y={239} width={390} height={3} rx={1.5} fill={colors.mint} />
       <Plant x={44} />
       <Plant x={346} flip={-1} />
-      <SvgText x={195} y={29 + size * 0.36} textAnchor="middle" fontFamily={fonts.bold} fontSize={size} fill={colors.white}>
+      <Rect x={195 - width / 2} y={4} width={width} height={50} rx={10} fill={colors.white} />
+      <SvgText x={195} y={29 + size * 0.36} textAnchor="middle" fontFamily={fonts.bold} fontSize={size} fill={colors.deepGreen}>
         {board}
       </SvgText>
     </Svg>

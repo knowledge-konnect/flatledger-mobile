@@ -1,17 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking } from 'react-native';
 import { signUp } from '@/api/account';
 import { isEmail, isStrongPassword } from '@/checks';
-import { BackButton } from '@/components/BackButton';
 import { Button } from '@/components/Button';
 import { Field, type FieldRef } from '@/components/Field';
+import { PictureScreen } from '@/components/PictureScreen';
 import { SaveFooter } from '@/components/SaveFooter';
-import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { openApp } from '@/openApp';
-import { colors, space } from '@/theme';
+import { colors } from '@/theme';
 import { useSave } from '@/useSave';
 
 export default function Signup() {
@@ -31,8 +30,15 @@ export default function Signup() {
   }
 
   return (
-    <Screen
-      header={<BackButton />}
+    <PictureScreen
+      title={
+        <>
+          <Text size="title" color={colors.white} accessibilityRole="header">
+            {text.signup.title}
+          </Text>
+          <Text color={colors.mint}>{text.signup.body(society)}</Text>
+        </>
+      }
       footer={
         <>
           <SaveFooter saving={saving} title={text.createAccount} onPress={submit} />
@@ -40,12 +46,6 @@ export default function Signup() {
         </>
       }
     >
-      <View style={{ gap: space.s }}>
-        <Text size="title" accessibilityRole="header">
-          {text.signup.title}
-        </Text>
-        <Text color={colors.muted}>{text.signup.body(society)}</Text>
-      </View>
       <Field
         label={text.signup.name}
         next={emailField}
@@ -89,6 +89,6 @@ export default function Signup() {
           {text.more.privacy}
         </Text>
       </Text>
-    </Screen>
+    </PictureScreen>
   );
 }

@@ -1,9 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Image, StyleSheet, View } from 'react-native';
+import { Animated, Image, StyleSheet, View } from 'react-native';
+import { BusyWindows } from '@/components/BusyWindows';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
-import { colors, space } from '@/theme';
+import { colors, gradients, space } from '@/theme';
 
 const size = 140; // the same as imageWidth in app.json, so the picture does not jump
 
@@ -22,14 +23,16 @@ export function Opening() {
         <Text color={colors.mint} style={{ textAlign: 'center' }}>
           {text.opening}
         </Text>
-        <ActivityIndicator color={colors.progress} style={styles.busy} />
+        <View style={styles.busy}>
+          <BusyWindows />
+        </View>
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.deepGreen },
+  page: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.deepGreen, backgroundImage: gradients.evening },
   picture: { width: size, height: size },
   below: { position: 'absolute', top: '50%', left: space.l, right: space.l, marginTop: size / 2 + space.l, alignItems: 'center', gap: space.xs },
   busy: { marginTop: space.xl },

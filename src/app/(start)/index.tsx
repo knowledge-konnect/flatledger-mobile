@@ -9,8 +9,8 @@ import { Opening } from '@/components/Opening';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { firstScreen, openApp } from '@/openApp';
-import { getSaved } from '@/saved';
-import { colors, maxWidth, radius, space } from '@/theme';
+import { getSaved, homeName } from '@/saved';
+import { colors, gradients, maxWidth, radius, space } from '@/theme';
 
 const pictures = [
   require('../../../assets/pictures/who-paid.png'),
@@ -26,7 +26,7 @@ export default function Start() {
     setState('checking');
     try {
       // Home was open before, so setup is done and its last figures can be shown at once
-      if (getSaved('home') && (await resume())) return openApp('/home');
+      if (getSaved(homeName) && (await resume())) return openApp('/home');
       const session = await renew();
       if (session) openApp(await firstScreen(session));
       else setState('new');
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   fullHeight: { height: '100%' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.s, padding: space.l, backgroundColor: colors.mint },
   logo: { width: 34, height: 34, borderRadius: radius.s },
-  panel: { flex: 1, paddingBottom: space.l, backgroundColor: colors.mint, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  panel: { flex: 1, paddingBottom: space.l, backgroundImage: gradients.soft, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
   picture: { position: 'absolute', width: '100%', height: '100%' },
   words: { padding: space.l, paddingBottom: space.s, gap: space.m },
   dots: { flexDirection: 'row', gap: space.s, padding: space.l, paddingTop: space.m },

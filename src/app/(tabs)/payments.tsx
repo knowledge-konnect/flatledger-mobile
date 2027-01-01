@@ -121,7 +121,7 @@ function Row({ flat }: { flat: MonthFlat }) {
         <Text size="strong">{rupees(done ? paid : toPay)}</Text>
         {action && (
           <View style={styles.action}>
-            <Text size="small" color={colors.green}>
+            <Text size="small" maxFontSizeMultiplier={1.1} color={colors.green}>
               {action}
             </Text>
             <CaretRightIcon size={14} color={colors.green} />

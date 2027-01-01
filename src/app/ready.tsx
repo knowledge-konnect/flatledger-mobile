@@ -23,7 +23,7 @@ export default function Ready() {
   return (
     <PictureScreen
       back={false}
-      picture={<SocietyBuilding name={home.society} placeholder={home.society} />}
+      picture={<SocietyBuilding name={home.society} />}
       footer={
         <>
           <Button title={words.addPhones} onPress={addPhones} />

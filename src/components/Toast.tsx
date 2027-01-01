@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
+import { CheckCircleIcon } from '@/icons';
 import { colors, radius, space } from '@/theme';
 import { onToast, type ToastMessage } from '@/toast';
 
@@ -30,6 +31,7 @@ export function Toast() {
       }}
       style={[styles.toast, { bottom: bottom + 88 }]}
     >
+      {message === text.saved && <CheckCircleIcon size={24} color={colors.progress} weight="fill" />}
       <Text size="strong" color={colors.white} style={{ flex: 1 }}>
         {message}
       </Text>

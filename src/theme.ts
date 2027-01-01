@@ -27,6 +27,14 @@ export const status = {
   plain: { text: colors.muted, back: colors.shape },
 };
 
+// Green gradients. evening is for the first screens, top is for Home, soft is behind pictures.
+export const gradients = {
+  evening: `radial-gradient(circle at 85% 30%, ${colors.progress}66 0%, ${colors.progress}00 55%), linear-gradient(170deg, ${colors.deepGreen} 0%, ${colors.green} 62%, ${colors.brand} 100%)`,
+  top: `linear-gradient(165deg, ${colors.deepGreen} 25%, ${colors.green} 100%)`,
+  soft: `linear-gradient(180deg, ${colors.mint} 0%, #C7F3DF 100%)`,
+  shine: `linear-gradient(90deg, ${colors.white}00 0%, ${colors.white}B3 50%, ${colors.white}00 100%)`,
+};
+
 export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 32 };
 
 export const maxWidth = 600; // on a tablet the screens stay in the middle

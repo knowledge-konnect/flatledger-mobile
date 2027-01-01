@@ -1,14 +1,16 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Image, Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 import { logIn } from '@/api/account';
 import { Button } from '@/components/Button';
 import { Field, type FieldRef } from '@/components/Field';
 import { PictureScreen } from '@/components/PictureScreen';
 import { SaveFooter } from '@/components/SaveFooter';
+import { SocietyBuilding } from '@/components/SocietyBuilding';
 import { Text } from '@/components/Text';
 import { text } from '@/en';
 import { firstScreen, openApp } from '@/openApp';
+import { colors, space } from '@/theme';
 import { useSave } from '@/useSave';
 
 export default function Login() {
@@ -26,7 +28,7 @@ export default function Login() {
 
   return (
     <PictureScreen
-      picture={<Image source={require('../../../assets/pictures/front-door.png')} resizeMode="contain" style={{ width: '100%', height: '100%' }} />}
+      picture={<SocietyBuilding name="FlatLedger" />}
       footer={
         <>
           <SaveFooter saving={saving} title={text.logIn} onPress={submit} />
@@ -34,9 +36,12 @@ export default function Login() {
         </>
       }
     >
-      <Text size="title" accessibilityRole="header">
-        {text.login.title}
-      </Text>
+      <View style={{ gap: space.xs }}>
+        <Text size="title" accessibilityRole="header">
+          {text.login.title}
+        </Text>
+        <Text color={colors.muted}>{text.login.body}</Text>
+      </View>
       <Field
         label={text.login.email}
         next={passwordField}

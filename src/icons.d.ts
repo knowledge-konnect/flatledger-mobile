@@ -22,6 +22,7 @@ export {
   EyeIcon,
   EyeSlashIcon,
   FileTextIcon,
+  FileXlsIcon,
   HandCoinsIcon,
   HouseIcon,
   InfoIcon,

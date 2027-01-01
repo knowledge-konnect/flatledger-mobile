@@ -21,6 +21,7 @@ export { ElevatorIcon } from 'phosphor-react-native/src/icons/Elevator';
 export { EngineIcon } from 'phosphor-react-native/src/icons/Engine';
 export { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
 export { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
+export { FileXlsIcon } from 'phosphor-react-native/src/icons/FileXls';
 export { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 export { HandCoinsIcon } from 'phosphor-react-native/src/icons/HandCoins';
 export { HouseIcon } from 'phosphor-react-native/src/icons/House';

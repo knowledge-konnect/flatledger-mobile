@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { canEdit } from '@/api/client';
 import { getReport } from '@/api/report';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { ExcelCard } from '@/components/ExcelCard';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { Screen } from '@/components/Screen';
@@ -22,7 +24,7 @@ export default function ReportScreen() {
   const { month } = useLocalSearchParams<{ month?: string }>();
   const { data: report, failed, load, pull } = useLoad(useCallback(() => getReport(month), [month]));
   if (!report || failed) return <Loading failed={failed} retry={load} />;
-  const { start, maintenance, otherIncome, spent, left, spentOn, toPay, flats, flatsPaid } = report;
+  const { society, month: shown, start, maintenance, otherIncome, spent, left, spentOn, toPay, flats, flatsPaid } = report;
 
   return (
     <Screen
@@ -66,6 +68,7 @@ export default function ReportScreen() {
           <Row key={id} name={[number, owner].filter(Boolean).join('  ')} value={rupees(amount)} />
         ))}
       </Card>
+      {canEdit() && <ExcelCard society={society} month={shown} />}
     </Screen>
   );
 }

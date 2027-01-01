@@ -13,6 +13,7 @@ import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { monthYear, rupees } from '@/format';
 import { EyeSlashIcon, ShareNetworkIcon } from '@/icons';
+import { save } from '@/saved';
 import { colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
@@ -31,6 +32,7 @@ export default function ShareMonth() {
     try {
       const picture = await captureRef(card, { format: 'png' });
       await Sharing.shareAsync(picture, { mimeType: 'image/png' });
+      save('shared', report!.month);
     } catch {
       setProblem(true);
     }

@@ -41,10 +41,10 @@ export const onWaiting = (listener: typeof showWaiting) => {
 
 const wait = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000));
 
-// patient: sending it twice does no harm, so it can be tried again
-type Request = { method?: string; body?: unknown; headers?: Record<string, string>; patient?: boolean };
+// patient: sending it twice does no harm, so it can be tried again. file: the answer is a file, not JSON.
+type Request = { method?: string; body?: unknown; headers?: Record<string, string>; patient?: boolean; file?: boolean };
 
-async function sendOnce(path: string, { method = 'GET', body, headers }: Request) {
+async function sendOnce(path: string, { method = 'GET', body, headers, file }: Request) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 90_000);
   try {
@@ -59,6 +59,7 @@ async function sendOnce(path: string, { method = 'GET', body, headers }: Request
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: stop.signal,
     });
+    if (file && answer.ok) return { status: answer.status, json: { data: new Uint8Array(await answer.arrayBuffer()) } };
     const words = await answer.text();
     if (answer.status >= 502 && answer.status <= 504) throw new ConnectionError();
     return { status: answer.status, json: words ? JSON.parse(words) : {} };

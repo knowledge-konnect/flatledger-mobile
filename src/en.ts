@@ -68,6 +68,8 @@ export const text = {
     otherIncome: 'Other income',
     spentBefore: (amount: string, month: string) => `${amount} in ${month}`,
     latest: 'Latest entries',
+    reportReady: (month: string) => `The ${month} report is ready`,
+    shareReport: 'Check and share',
     report: 'See month report',
   },
   graph: {
@@ -137,7 +139,7 @@ export const text = {
   },
   more: {
     flats: { title: 'Flats', note: 'Names, phone numbers and history' },
-    report: { title: 'Report', note: 'Check one month' },
+    report: { title: 'Report', note: 'Check a month, share it or get Excel' },
     income: { title: 'Other income', note: 'Parking, lift charges' },
     bill: { title: 'Monthly bill', note: 'Amount and due date' },
     society: { title: 'Society details', note: 'Name and address' },
@@ -377,6 +379,12 @@ export const text = {
     left: 'Money left',
     spentOn: 'Spent on',
     share: 'Share with the group',
+  },
+  excel: {
+    title: 'Share as Excel',
+    note: "It shows each flat's name and dues, and every expense.",
+    year: (end: number) => `April ${end - 1} to March ${end}`,
+    failed: 'Could not make the file. Please try again.',
   },
   bill: { title: 'Monthly maintenance', note: "The new amount starts with next month's bill. Bills already made do not change, and flats with their own amount keep it." },
   committee: {

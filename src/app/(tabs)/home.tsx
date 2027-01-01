@@ -11,6 +11,7 @@ import { MoneyList } from '@/components/MoneyList';
 import { NextTask } from '@/components/NextTask';
 import { Rupees } from '@/components/Rupees';
 import { Screen } from '@/components/Screen';
+import { ShareReminder } from '@/components/ShareReminder';
 import { Text } from '@/components/Text';
 import { typeIcon } from '@/components/typeIcon';
 import { Windows } from '@/components/Windows';
@@ -60,6 +61,8 @@ export default function Home() {
         </Pressable>
         <NextTask home={home} />
       </Card>
+
+      <ShareReminder months={home.months} />
 
       <Card>
         <View style={styles.money}>

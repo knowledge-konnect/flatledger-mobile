@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { logOut } from '@/api/account';
 import { canEdit } from '@/api/client';
 import { getPlan } from '@/api/society';
+import { Bouncy } from '@/components/Bouncy';
 import { IconBadge } from '@/components/IconBadge';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -64,7 +65,20 @@ export default function More() {
   const leave = () => logOut().finally(() => openApp('/'));
   return (
     <Screen inTabs header={<TopBar tab title={text.tabs.more} />}>
-      {[society, settings, help].map(forMe).map((links) => (
+      <View style={styles.tiles}>
+        {society.map(({ title, note, icon, href }) => (
+          <Bouncy key={title} accessibilityRole="button" accessibilityHint={note} onPress={() => href && router.push(href)} style={styles.tile}>
+            <IconBadge icon={icon} />
+            <Text size="strong" style={{ flex: 1 }}>
+              {title}
+            </Text>
+          </Bouncy>
+        ))}
+      </View>
+      <Text size="small" color={colors.muted} accessibilityRole="header">
+        {words.settings}
+      </Text>
+      {[settings, help].map(forMe).map((links) => (
         <View key={links[0].title} style={styles.list}>
           {links.map((link, i) => (
             <Row key={link.title} link={link} first={!i} />
@@ -104,6 +118,8 @@ export default function More() {
 }
 
 const styles = StyleSheet.create({
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m },
+  tile: { ...box, width: '45%', flexGrow: 1, minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: space.s, padding: 10 },
   list: { ...box, overflow: 'hidden' },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: 16, paddingVertical: space.s },
   line: { borderTopWidth: 1, borderColor: colors.border },

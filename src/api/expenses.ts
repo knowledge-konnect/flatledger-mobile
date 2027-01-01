@@ -64,6 +64,12 @@ export async function getExpenses(asked?: string, society = getSociety()): Promi
   };
 }
 
+// What was spent in the month before, to compare. Empty for the first month of the society.
+export async function getSpentBefore(asked?: string) {
+  const { earlier } = monthsAround(asked, (await getSociety()).firstDay);
+  return earlier ? { month: earlier, total: (await getExpenses(earlier)).total } : undefined;
+}
+
 // Without an id it is a new expense
 export function saveExpense({ id, type, vendor, note, date, amount }: Expense) {
   const body = { date, categoryCode: type, vendor, description: note, amount };

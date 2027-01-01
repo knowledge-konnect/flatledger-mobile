@@ -46,8 +46,8 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <View style={{ flex: 1, width: '100%', maxWidth }}>
         <Stack screenOptions={{ headerShown: false }} />
-        <Toast />
         <Waiting />
+        <Toast />
       </View>
     </View>
   );

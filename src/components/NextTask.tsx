@@ -13,9 +13,9 @@ const words = text.nextTask;
 
 type Task = { note?: string; button?: string; icon?: Icon; href?: Href };
 
-function nextTask({ billed, paid, month, dueDay, withoutPhone }: Home): Task {
-  const unpaid = paid.filter((done) => !done).length;
-  const phonesMissing = withoutPhone.length > paid.length / 2;
+function nextTask({ billed, flats, month, dueDay, withoutPhone }: Home): Task {
+  const unpaid = flats.filter((flat) => flat.state !== 'paid').length;
+  const phonesMissing = withoutPhone.length > flats.length / 2;
   if (!billed && !unpaid && !phonesMissing) return { note: words.noBills(monthName(addDays(`${month}-01`, 0, 1))) };
   if (billed && !unpaid) return { button: words.share, icon: ShareNetworkIcon, href: `/share?month=${month}` };
   if (phonesMissing && canEdit()) return { note: words.noPhones(withoutPhone.length), button: words.addPhones, icon: AddressBookIcon, href: `/flat/edit?id=${withoutPhone[0]}&fill=yes` };

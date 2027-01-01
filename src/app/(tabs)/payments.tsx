@@ -16,6 +16,7 @@ import { pullDown } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
+import { flatPath } from '@/flatPath';
 import { rupees, shortDay } from '@/format';
 import { CaretRightIcon, ShareNetworkIcon } from '@/icons';
 import { box, colors, radius, space } from '@/theme';
@@ -35,7 +36,7 @@ export default function Payments() {
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState<Filter>('all');
   const { data, failed, load, pull } = useLoad(useCallback(() => getMaintenance(month), [month]), month ? undefined : 'payments');
-  if (!data || failed) return <Loading failed={failed} retry={load} />;
+  if (!data || failed) return <Loading shape="list" failed={failed} retry={load} />;
   const lists = {
     toPay: data.flats.filter((flat) => flat.state !== 'paid'),
     paid: data.flats.filter((flat) => flat.state === 'paid'),
@@ -89,19 +90,18 @@ export default function Payments() {
         }
         style={styles.list}
         contentContainerStyle={{ paddingBottom: space.xl }}
-        renderItem={({ item }) => <Row flat={item} month={data.later ? data.month : ''} />}
+        renderItem={({ item }) => <Row flat={item} month={data.month} />}
       />
     </SafeAreaView>
   );
 }
 
 function Row({ flat, month }: { flat: MonthFlat; month: string }) {
-  const { id, number, owner, state, paid, oldDues, toPay, advance, paidOn, receipt } = flat;
+  const { number, owner, state, paid, oldDues, toPay, advance, paidOn, receipt } = flat;
   const done = state === 'paid';
   const action = done ? receipt && words.receipt : canEdit() && words.record;
-  const open = () => router.push(done && receipt ? `/receipt/${receipt}` : canEdit() && !done ? `/pay/${id}?month=${month}` : `/flat/${id}`);
   return (
-    <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
+    <Pressable accessibilityRole="button" onPress={() => router.push(flatPath(flat, month))} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
       <FlatNumber number={number} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text numberOfLines={1} color={owner ? colors.text : colors.muted}>
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   top: { gap: space.m, paddingHorizontal: space.l, paddingBottom: space.m },
   tabs: { flexDirection: 'row', gap: space.s },
-  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, boxShadow: box.boxShadow },
+  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card, borderWidth: 1, borderColor: box.borderColor, boxShadow: box.boxShadow },
   tabOn: { borderColor: colors.deepGreen, backgroundColor: colors.deepGreen },
   list: { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.s, borderBottomWidth: 1, borderColor: colors.border },

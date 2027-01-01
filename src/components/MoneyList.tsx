@@ -16,9 +16,11 @@ export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: st
           {icon && <IconBadge icon={icon} />}
           <View style={{ flex: 1 }}>
             <Text size="strong" numberOfLines={2}>{title}</Text>
-            <Text size="small" color={colors.muted} numberOfLines={2}>
-              {note}
-            </Text>
+            {note !== '' && (
+              <Text size="small" color={colors.muted} numberOfLines={2}>
+                {note}
+              </Text>
+            )}
             {more && (
               <Text size="small" color={colors.muted}>
                 {more}

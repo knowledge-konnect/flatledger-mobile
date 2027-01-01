@@ -9,6 +9,8 @@ export type MonthMoney = { month: string; came: number; went: number };
 // A payment or an expense. The flat is missing for income that is not from a flat.
 export type Entry = { date: string; amount: number; flat?: Pick<MonthFlat, 'id' | 'number'>; expense?: Expense & { name: string } };
 
+export type HomeFlat = Pick<MonthFlat, 'id' | 'number' | 'state' | 'receipt'>;
+
 export type Home = {
   society: string;
   month: string; // 2027-01
@@ -16,7 +18,7 @@ export type Home = {
   later?: string;
   billed: number;
   received: number;
-  paid: boolean[]; // one for each flat
+  flats: HomeFlat[];
   due: number;
   dueDay: number;
   withoutPhone: string[]; // flats that cannot get a reminder yet
@@ -62,7 +64,7 @@ export async function getHome(asked = today().slice(0, 7)): Promise<Home> {
     later: month.later,
     billed: month.billed,
     received: month.received,
-    paid: month.flats.map((flat) => flat.state === 'paid'),
+    flats: month.flats.map(({ id, number, state, receipt }) => ({ id, number, state, receipt })),
     due: month.flats.reduce((sum, flat) => sum + flat.toPay, 0),
     dueDay: bill.dueDay,
     withoutPhone: month.flats.filter((flat) => !flat.phone && !flat.tenantPhone).map((flat) => flat.id),

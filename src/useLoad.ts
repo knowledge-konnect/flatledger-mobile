@@ -4,6 +4,7 @@ import { society } from '@/api/client';
 import { text } from '@/en';
 import { getSaved, save } from '@/saved';
 import { showToast } from '@/toast';
+import { useWaiting } from '@/useWaiting';
 
 let reload = () => {};
 
@@ -52,8 +53,9 @@ export function useLoad<T>(get: () => Promise<T>, name?: string) {
     }, [load]),
   );
 
+  const waiting = useWaiting(); // the note says it then, so the circle goes away
   const pull = {
-    refreshing: pulled,
+    refreshing: pulled && !waiting,
     onRefresh: () => {
       setPulled(true);
       load().finally(() => setPulled(false));

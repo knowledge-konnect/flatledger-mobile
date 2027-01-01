@@ -10,6 +10,7 @@ import { Loading } from '@/components/Loading';
 import { MoneyGraph } from '@/components/MoneyGraph';
 import { MoneyList } from '@/components/MoneyList';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
+import { PaidFlats } from '@/components/PaidFlats';
 import { NextTask } from '@/components/NextTask';
 import { QuickActions } from '@/components/QuickActions';
 import { Rupees } from '@/components/Rupees';
@@ -17,7 +18,6 @@ import { Screen } from '@/components/Screen';
 import { ShareReminder } from '@/components/ShareReminder';
 import { Text } from '@/components/Text';
 import { typeIcon } from '@/components/typeIcon';
-import { Windows } from '@/components/Windows';
 import { addDays, daysUntil, dueDate, today } from '@/dates';
 import { text } from '@/en';
 import { day, monthName, rupees, shortDay, updated } from '@/format';
@@ -38,8 +38,9 @@ const pathOf = ({ flat, expense }: Entry): Href => {
 export default function Home() {
   const [month, setMonth] = useMonth();
   const { data: home, oldFrom, failed, load, pull } = useLoad(useCallback(() => getHome(month), [month]), month ? undefined : homeName);
-  if (!home || failed) return <Loading failed={failed} retry={load} />;
+  if (!home || failed) return <Loading shape="home" failed={failed} retry={load} />;
   const isNow = home.month === today().slice(0, 7); // reminders are only for this month
+  const paid = home.flats.filter((flat) => flat.state === 'paid').length;
   const { trial, ended, endsOn } = home.plan;
   const daysLeft = endsOn && daysUntil(endsOn);
   const planNote = ended ? text.plan.hasEnded : typeof daysLeft === 'number' && daysLeft <= 7 && text.plan.endsSoon(trial, daysLeft);
@@ -72,19 +73,19 @@ export default function Home() {
               </Text>
             </Pressable>
           )}
-          <Pressable accessibilityRole="button" onPress={() => router.navigate(`/payments?month=${home.month}`)} style={styles.flats}>
+          <View style={styles.flats}>
             <Text size="title" color={colors.white}>
-              {home.paid.every(Boolean) ? words.allPaid : words.flatsPaid(home.paid.filter(Boolean).length, home.paid.length)}
+              {paid === home.flats.length ? words.allPaid : words.flatsPaid(paid, home.flats.length)}
             </Text>
-            <Windows paid={home.paid} />
-            <View style={styles.amounts}>
+            <PaidFlats flats={home.flats} month={home.month} />
+            <Pressable accessibilityRole="button" onPress={() => router.navigate(`/payments?month=${home.month}`)} style={styles.amounts}>
               <Amount name={words.received(monthName(home.month))} amount={home.received} />
               <Amount name={words.due} amount={home.due} />
-            </View>
-          </Pressable>
+            </Pressable>
+          </View>
           {isNow && (
             <View style={{ gap: space.m }}>
-              {home.billed && !home.paid.every(Boolean) && <DuePill date={dueDate(home.month, home.dueDay)} />}
+              {home.billed > 0 && paid < home.flats.length && <DuePill date={dueDate(home.month, home.dueDay)} />}
               <NextTask home={home} />
             </View>
           )}

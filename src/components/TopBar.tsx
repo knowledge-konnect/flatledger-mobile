@@ -5,11 +5,11 @@ import { Text } from '@/components/Text';
 import { space } from '@/theme';
 
 // The same top on every screen: back, title, and one action on the right
-export function TopBar({ title, tab = false, children }: PropsWithChildren<{ title: string; tab?: boolean }>) {
+export function TopBar({ title, tab = false, color, children }: PropsWithChildren<{ title: string; tab?: boolean; color?: string }>) {
   return (
     <View style={[styles.bar, tab && { paddingLeft: space.l }]}>
-      {!tab && <BackButton />}
-      <Text size="heading" accessibilityRole="header" numberOfLines={2} style={{ flex: 1 }}>
+      {!tab && <BackButton color={color} />}
+      <Text size="heading" color={color} accessibilityRole="header" numberOfLines={2} style={{ flex: 1 }}>
         {title}
       </Text>
       {children}

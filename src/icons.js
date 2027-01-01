@@ -12,6 +12,7 @@ export { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank
 export { CalendarIcon } from 'phosphor-react-native/src/icons/Calendar';
 export { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 export { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
+export { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 export { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 export { CircleIcon } from 'phosphor-react-native/src/icons/Circle';
 export { CrownSimpleIcon } from 'phosphor-react-native/src/icons/CrownSimple';

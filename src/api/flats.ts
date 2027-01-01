@@ -1,5 +1,5 @@
 import { api } from '@/api/client';
-import { getMaintenance } from '@/api/maintenance';
+import { getMaintenance, type MonthFlat } from '@/api/maintenance';
 import { getBill } from '@/api/society';
 
 export type Flat = {
@@ -21,6 +21,7 @@ export type FlatDetails = {
   oldDues: number;
   advance: number;
   unpaid: { month?: string; amount: number }[]; // oldest first. Without a month it is the old balance from setup
+  months: { month: string; state: MonthFlat['state'] }[]; // the last 6 bills, oldest first
   payments: { id: string; date: string; method: string; amount: number }[]; // maintenance only, newest first
 };
 
@@ -56,7 +57,7 @@ export const getFlats = async (): Promise<Flat[]> => (await api<{ flats: ApiFlat
 
 type ApiPayment = { receiptId?: string; publicId: string; paymentDate: string; paymentModeName?: string; amount: number; category?: string; isReversed?: boolean };
 
-type ApiLedger = { bills: { period: string; balanceAmount: number }[]; openingBalances: { remainingAmount: number }[] };
+type ApiLedger = { bills: { period: string; amount: number; balanceAmount: number }[]; openingBalances: { remainingAmount: number }[] };
 
 export async function getFlat(id: string): Promise<FlatDetails> {
   const [flat, month, { payments }, ledger] = await Promise.all([
@@ -75,6 +76,7 @@ export async function getFlat(id: string): Promise<FlatDetails> {
     const amount = (byReceipt.get(receipt)?.amount ?? 0) + row.amount;
     byReceipt.set(receipt, { id: receipt, date: row.paymentDate.slice(0, 10), method: row.paymentModeName ?? '', amount });
   }
+  const bills = [...ledger.bills].sort((a, b) => a.period.localeCompare(b.period));
   return {
     flat: toFlat(flat),
     society: month.society,
@@ -84,8 +86,9 @@ export async function getFlat(id: string): Promise<FlatDetails> {
     advance: now?.advance ?? 0,
     unpaid: [
       { amount: ledger.openingBalances.reduce((sum, one) => sum + Math.max(0, one.remainingAmount), 0) },
-      ...ledger.bills.map((bill) => ({ month: bill.period, amount: bill.balanceAmount })).sort((a, b) => a.month.localeCompare(b.month)),
+      ...bills.map((bill) => ({ month: bill.period, amount: bill.balanceAmount })),
     ].filter(({ amount }) => amount > 0),
+    months: bills.slice(-6).map(({ period, amount, balanceAmount }) => ({ month: period, state: balanceAmount <= 0 ? 'paid' : balanceAmount < amount ? 'partPaid' : 'due' })),
     payments: [...byReceipt.values()].sort((a, b) => b.date.localeCompare(a.date)),
   };
 }

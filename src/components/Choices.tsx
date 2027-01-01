@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import { Chip } from '@/components/Chip';
 import { Text } from '@/components/Text';
-import { colors, radius, space } from '@/theme';
+import { space } from '@/theme';
 
 type Props<T> = { label?: string; options: readonly { value: T; title: string }[]; value?: T; onChange: (value: T) => void };
 
@@ -9,24 +10,11 @@ export function Choices<T extends string | number>({ label, options, value, onCh
   return (
     <View style={{ gap: space.s }}>
       {label && <Text size="strong">{label}</Text>}
-      <View accessibilityRole="radiogroup" style={styles.row}>
-        {options.map((option) => {
-          const on = option.value === value;
-          return (
-            <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(option.value)} style={[styles.option, on && styles.on]}>
-              <Text color={on ? colors.green : colors.text} style={{ textAlign: 'center' }}>
-                {option.title}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}>
+        {options.map((option) => (
+          <Chip key={option.value} title={option.title} on={option.value === value} onPress={() => onChange(option.value)} />
+        ))}
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
-  option: { minHeight: 44, paddingHorizontal: 16, paddingVertical: space.xs, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: radius.l, backgroundColor: colors.card },
-  on: { borderColor: colors.green, backgroundColor: colors.mint },
-});

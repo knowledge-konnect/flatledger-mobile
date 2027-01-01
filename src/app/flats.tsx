@@ -44,7 +44,7 @@ export default function Flats() {
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState<Filter>('all');
   const { data: flats, failed, load, pull } = useLoad(getFlats);
-  if (!flats || failed) return <Loading failed={failed} retry={load} />;
+  if (!flats || failed) return <Loading shape="list" failed={failed} retry={load} />;
   const filters = (['all', 'noPhone', 'rented', 'empty'] as const).map((value) => ({ value, count: flats.filter(fits[value]).length })).filter(({ count }) => count);
   const filter = filters.some(({ value }) => value === chosen) ? chosen : 'all';
   return (

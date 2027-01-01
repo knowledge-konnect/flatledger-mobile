@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { LogoLights } from '@/components/LogoLights';
 import { Text } from '@/components/Text';
-import { useWaiting } from '@/components/Waiting';
 import { text } from '@/en';
 import { colors, gradients, space } from '@/theme';
+import { useWaiting } from '@/useWaiting';
 
 const size = 140; // the same as imageWidth in app.json, so the picture does not jump
 

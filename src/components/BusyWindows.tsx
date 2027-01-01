@@ -3,7 +3,7 @@ import { Animated, Easing, View } from 'react-native';
 import { isStill } from '@/motion';
 import { colors, space } from '@/theme';
 
-const windows = [0, 1, 2, 3, 4];
+const windows = [0, 1, 2, 3];
 
 // Something is loading: the windows of a building light up one after another
 export function BusyWindows() {
@@ -15,9 +15,9 @@ export function BusyWindows() {
     return () => loop.stop();
   }, [time]);
   return (
-    <View style={{ flexDirection: 'row', gap: space.s }}>
+    <View style={{ flexDirection: 'row', gap: space.xs }}>
       {windows.map((i) => (
-        <View key={i} style={{ width: 16, height: 19, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.track }}>
+        <View key={i} style={{ width: 9, height: 11, borderRadius: 2, overflow: 'hidden', backgroundColor: colors.track }}>
           <Animated.View style={{ flex: 1, backgroundColor: colors.gold, opacity: time.interpolate({ inputRange: [i, i + 0.6, windows.length + 0.4, windows.length + 1], outputRange: [0, 1, 1, 0], extrapolate: 'clamp' }) }} />
         </View>
       ))}

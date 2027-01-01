@@ -15,10 +15,10 @@ export function Screen({ children, header, top, footer, pull, inTabs = false }: 
     <SafeAreaView edges={inTabs ? ['top'] : ['top', 'bottom']} style={{ flex: 1, backgroundColor: top ? colors.deepGreen : colors.page }}>
       {top && <LightStatus />}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.page }}>
-        {header}
+        {header && <View style={top ? { backgroundColor: colors.deepGreen } : undefined}>{header}</View>}
         <ScrollView refreshControl={pull && pullDown(pull)} keyboardShouldPersistTaps="handled">
-          {top && <View style={styles.top}>{top}</View>}
-          <View style={{ padding: space.l, paddingTop: header ? space.s : space.l, marginTop: top ? -64 : 0, gap: inTabs ? space.m : space.l }}>{children}</View>
+          {top && <View style={[styles.top, header !== undefined && { paddingTop: space.s, marginTop: -1 }]}>{top}</View>}
+          <View style={{ padding: space.l, paddingTop: header && !top ? space.s : space.l, marginTop: top ? -64 : 0, gap: inTabs ? space.m : space.l }}>{children}</View>
         </ScrollView>
         {footer && <View style={{ paddingHorizontal: space.l, paddingTop: space.s, paddingBottom: space.m }}>{footer}</View>}
       </KeyboardAvoidingView>

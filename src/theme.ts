@@ -7,14 +7,17 @@ export const colors = {
   muted: '#475569',
   white: '#FFFFFF',
   mint: '#ECFDF5',
+  tabGreen: '#C7F3DF', // behind the open tab
   brand: '#10B981', // pictures only
   green: '#047857', // buttons, links, icons
   deepGreen: '#064E3B', // main card
+  noteGreen: '#043D2F', // the note while the server is slow
   track: '#0B6B50', // behind the progress bar
   progress: '#34D399',
   gold: '#FBBF24', // money left and everyone has paid
   goldBack: '#FEF3C7',
   goldText: '#92400E',
+  goldInk: '#3B2600', // words on gold
   shape: '#E9EEF3', // while a page loads
   dot: '#94A3B8',
   red: '#9F1239',
@@ -45,10 +48,10 @@ export const radius = { s: 8, m: 14, l: 20 };
 // A white box on the page
 export const box = {
   borderWidth: 1,
-  borderColor: colors.border,
+  borderColor: '#EDF1F4', // only just there, for old phones that draw no shadow
   borderRadius: radius.l,
   backgroundColor: colors.card,
-  boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
+  boxShadow: '0 6px 18px rgba(15, 23, 42, 0.08)',
 };
 
 export const fonts = {

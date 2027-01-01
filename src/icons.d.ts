@@ -12,6 +12,7 @@ export {
   CalendarIcon,
   CaretLeftIcon,
   CaretRightIcon,
+  CheckIcon,
   CheckCircleIcon,
   CircleIcon,
   CrownSimpleIcon,

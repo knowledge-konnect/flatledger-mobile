@@ -65,7 +65,7 @@ export default function EditExpense() {
       <TypePicker label={words.type} types={types} value={type} onChange={(code) => change({ type: code })} />
       <Field label={words.note} placeholder={words.noteExample} value={expense.note} onChangeText={(note) => change({ note })} maxLength={200} />
       <DayPicker label={words.date} value={expense.date} onChange={(date) => change({ date })} />
-      {id !== '' && <ConfirmButton title={words.remove} question={words.sure} onConfirm={() => saving.run(() => removeExpense(id), removed)} />}
+      {id !== '' && <ConfirmButton title={words.remove} question={words.sure} date={old?.date} onConfirm={() => saving.run(() => removeExpense(id), removed)} />}
     </Screen>
   );
 }

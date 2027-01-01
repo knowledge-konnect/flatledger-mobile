@@ -7,6 +7,7 @@ export const text = {
   save: 'Save',
   edit: 'Edit',
   keep: 'Keep',
+  oldMonth: (month: string) => `The balance of ${month} and every month after it will change.`,
   saveFailed: 'Could not save. Check your internet and try again.',
   connecting: 'Starting up. This can take a minute.',
   planEnded: 'Your plan has ended. You can see everything, but not add or change.',
@@ -426,6 +427,13 @@ export const text = {
     left: 'Money left',
     spentOn: 'Spent on',
     share: 'Share with the group',
+  },
+  deletedEntries: {
+    title: 'Deleted entries',
+    note: 'These do not count in your balance. If one was deleted by mistake, add it again with the same date.',
+    empty: 'Nothing was deleted',
+    maintenance: 'Maintenance',
+    deleted: (day: string, by: string) => `Deleted on ${day}${by && ` by ${by}`}`,
   },
   cashBook: {
     title: 'Cash book',

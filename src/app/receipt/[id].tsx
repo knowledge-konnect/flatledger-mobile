@@ -55,7 +55,7 @@ export default function ReceiptScreen() {
           )}
           {flat && <WhatsAppButton title={words.send} flat={flat} message={(name) => message(receipt, name)} />}
           {saved && flat && !isIncome && <NextFlat after={flat.id} month={month || receipt.bills[receipt.bills.length - 1]?.month} />}
-          {saved ? <Button title={words.done} kind="link" onPress={close} /> : canEdit() && <ConfirmButton title={isIncome ? words.removeIncome : words.remove} question={flat && !isIncome ? words.sure(flat.number, rupees(receipt.amount)) : words.sureIncome} onConfirm={undo} />}
+          {saved ? <Button title={words.done} kind="link" onPress={close} /> : canEdit() && <ConfirmButton title={isIncome ? words.removeIncome : words.remove} question={flat && !isIncome ? words.sure(flat.number, rupees(receipt.amount)) : words.sureIncome} date={receipt.date} onConfirm={undo} />}
         </View>
       }
     >

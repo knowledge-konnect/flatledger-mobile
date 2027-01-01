@@ -5,13 +5,13 @@ import { rupees } from '@/format';
 import { CaretRightIcon, type Icon } from '@/icons';
 import { box, colors, space } from '@/theme';
 
-type Item = { id: string; title: string; note: string; amount: number; icon?: Icon; sign?: '+' | '−'; green?: boolean; after?: string }; // after: what is left after this entry
+type Item = { id: string; title: string; note: string; amount: number; icon?: Icon; sign?: '+' | '−'; green?: boolean; after?: string; more?: string }; // more: a second small line, after: what is left after this entry
 
 export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: string) => void }) {
   if (!items.length) return null;
   return (
     <View style={styles.list}>
-      {items.map(({ id, title, note, amount, icon, sign, green = sign === '+', after }, i) => (
+      {items.map(({ id, title, note, amount, icon, sign, green = sign === '+', after, more }, i) => (
         <Pressable key={id} accessibilityRole={onPress && 'button'} disabled={!onPress} onPress={() => onPress?.(id)} style={({ pressed }) => [styles.row, i > 0 && styles.line, pressed && { backgroundColor: colors.mint }]}>
           {icon && <IconBadge icon={icon} />}
           <View style={{ flex: 1 }}>
@@ -19,6 +19,11 @@ export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: st
             <Text size="small" color={colors.muted} numberOfLines={2}>
               {note}
             </Text>
+            {more && (
+              <Text size="small" color={colors.muted}>
+                {more}
+              </Text>
+            )}
           </View>
           <View style={{ alignItems: 'flex-end', maxWidth: '45%' }}>
             <Text size="strong" color={green ? colors.green : colors.text}>

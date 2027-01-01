@@ -1,5 +1,7 @@
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { getCashBook } from '@/api/cashBook';
+import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { FilterPills } from '@/components/FilterPills';
 import { Loading } from '@/components/Loading';
@@ -58,6 +60,7 @@ export default function CashBookScreen() {
           after: words.left(rupees(left)),
         }))}
       />
+      <Button title={text.deletedEntries.title} kind="link" onPress={() => router.push('/deleted')} />
     </Screen>
   );
 }

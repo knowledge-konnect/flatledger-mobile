@@ -9,7 +9,7 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { text } from '@/en';
-import { fullDay, monthName, monthYear, paidBy, rupees } from '@/format';
+import { fullDay, monthYear, paidBy, rupees, shortDay, shortMonth } from '@/format';
 import { CalendarIcon, HandCoinsIcon, ScrollIcon } from '@/icons';
 import { colors } from '@/theme';
 import { useLoad } from '@/useLoad';
@@ -50,8 +50,8 @@ export default function StatementScreen() {
           .map((entry, i) => ({
             id: String(i),
             icon: entry.month ? CalendarIcon : entry.date ? HandCoinsIcon : ScrollIcon,
-            title: titleOf(entry, monthName),
-            note: entry.date ? fullDay(entry.date) : words.atStart,
+            title: titleOf(entry, shortMonth),
+            note: entry.date ? `${shortDay(entry.date)} ${entry.date.slice(0, 4)}` : words.atStart,
             amount: Math.abs(entry.amount),
             green: entry.amount < 0,
             after: afterOf(entry.toPay),

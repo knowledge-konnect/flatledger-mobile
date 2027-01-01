@@ -20,12 +20,12 @@ export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: st
               {note}
             </Text>
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
+          <View style={{ alignItems: 'flex-end', maxWidth: '45%' }}>
             <Text size="strong" color={green ? colors.green : colors.text}>
               {[sign, rupees(amount)].filter(Boolean).join(' ')}
             </Text>
             {after && (
-              <Text size="small" maxFontSizeMultiplier={1.1} color={colors.muted}>
+              <Text size="small" maxFontSizeMultiplier={1.1} color={colors.muted} style={{ textAlign: 'right' }}>
                 {after}
               </Text>
             )}

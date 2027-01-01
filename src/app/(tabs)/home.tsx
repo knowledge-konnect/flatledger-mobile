@@ -2,20 +2,21 @@ import { type Href, router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
 import { type Entry, getHome } from '@/api/home';
-import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { DeletionNotice } from '@/components/DeletionNotice';
+import { DuePill } from '@/components/DuePill';
 import { Loading } from '@/components/Loading';
 import { MoneyGraph } from '@/components/MoneyGraph';
 import { MoneyList } from '@/components/MoneyList';
 import { NextTask } from '@/components/NextTask';
+import { QuickActions } from '@/components/QuickActions';
 import { Rupees } from '@/components/Rupees';
 import { Screen } from '@/components/Screen';
 import { ShareReminder } from '@/components/ShareReminder';
 import { Text } from '@/components/Text';
 import { typeIcon } from '@/components/typeIcon';
 import { Windows } from '@/components/Windows';
-import { addDays, daysUntil } from '@/dates';
+import { addDays, daysUntil, dueDate } from '@/dates';
 import { text } from '@/en';
 import { monthName, monthYear, rupees, shortDay, updated } from '@/format';
 import { CaretRightIcon, CurrencyInrIcon, HandCoinsIcon } from '@/icons';
@@ -39,7 +40,7 @@ export default function Home() {
   return (
     <Screen inTabs pull={pull}>
       <View>
-        <Text size="heading" accessibilityRole="header">
+        <Text size="heading" accessibilityRole="header" numberOfLines={2}>
           {home.society}
         </Text>
         <Text color={colors.muted}>{[monthYear(home.month), oldFrom && updated(oldFrom)].filter(Boolean).join(', ')}</Text>
@@ -59,8 +60,11 @@ export default function Home() {
             <Amount name={words.due} amount={home.due} />
           </View>
         </Pressable>
+        {home.billed && !home.paid.every(Boolean) && <DuePill date={dueDate(home.month, home.dueDay)} />}
         <NextTask home={home} />
       </Card>
+
+      <QuickActions />
 
       <ShareReminder months={home.months} />
 
@@ -71,14 +75,13 @@ export default function Home() {
           </View>
           <View style={{ flex: 1 }}>
             <Text color={colors.muted}>{words.moneyLeft}</Text>
-            <Rupees size="hero" amount={home.moneyLeft} />
+            <Rupees size="hero" numberOfLines={1} adjustsFontSizeToFit amount={home.moneyLeft} />
           </View>
         </View>
         <View>
           <Line name={words.spent(monthName(home.month))} amount={home.spent} note={home.spentBefore === undefined ? undefined : words.spentBefore(rupees(home.spentBefore), monthName(addDays(`${home.month}-01`, 0, -1)))} href="/expenses" />
           <Line name={words.otherIncome} amount={home.otherIncome} href="/income" />
         </View>
-        {home.months.length < 2 && <Button title={words.report} kind="small" onPress={() => router.push('/report')} />}
       </Card>
 
       {home.months.length > 1 && <MoneyGraph months={home.months} />}
@@ -116,7 +119,7 @@ function Amount({ name, amount }: { name: string; amount: number }) {
 
 function Line({ name, note, amount, href }: { name: string; note?: string; amount: number; href: Href }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.navigate(href)} style={styles.line}>
+    <Pressable accessibilityRole="button" onPress={() => router.navigate(href)} style={({ pressed }) => [styles.line, pressed && { opacity: 0.6 }]}>
       <View style={{ flex: 1 }}>
         <Text>{name}</Text>
         {note && (

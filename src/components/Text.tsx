@@ -8,8 +8,10 @@ export const maxGrow = 1.3;
 const bigTexts = ['hero', 'title', 'amount', 'heading'];
 
 export function Text({ size = 'body', color = colors.text, style, ...props }: Props) {
-  return <NativeText maxFontSizeMultiplier={bigTexts.includes(size) ? 1.15 : maxGrow} {...props} style={[sizes[size], { color }, style]} />;
+  return <NativeText maxFontSizeMultiplier={bigTexts.includes(size) ? 1.15 : maxGrow} {...props} style={[sizes[size], size !== 'hero' && styles.numbers, { color }, style]} />;
 }
+
+const styles = StyleSheet.create({ numbers: { fontVariant: ['tabular-nums'] } }); // amounts line up in a list
 
 const sizes = StyleSheet.create({
   hero: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 42, letterSpacing: -1.4 },

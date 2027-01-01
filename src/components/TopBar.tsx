@@ -9,7 +9,7 @@ export function TopBar({ title, tab = false, children }: PropsWithChildren<{ tit
   return (
     <View style={[styles.bar, tab && { paddingLeft: space.l }]}>
       {!tab && <BackButton />}
-      <Text size="heading" accessibilityRole="header" style={{ flex: 1 }}>
+      <Text size="heading" accessibilityRole="header" numberOfLines={2} style={{ flex: 1 }}>
         {title}
       </Text>
       {children}

@@ -70,7 +70,18 @@ export const text = {
     latest: 'Latest entries',
     reportReady: (month: string) => `The ${month} report is ready`,
     shareReport: 'Check and share',
-    report: 'See month report',
+  },
+  due: {
+    by: (day: string) => `Due by ${day}`,
+    soon: (days: number) => (days === 0 ? 'Due today' : days === 1 ? 'Due tomorrow' : `Due in ${days} days`),
+    late: (days: number) => (days === 1 ? '1 day late' : `${days} days late`),
+  },
+  quick: {
+    payment: { title: 'Payment', label: 'Record a payment' },
+    expense: { title: 'Expense', label: 'Add an expense' },
+    flats: { title: 'Flats', label: 'See all flats' },
+    report: { title: 'Report', label: 'See month report' },
+    income: { title: 'Income', label: 'See other income' },
   },
   graph: {
     title: 'Money in and out',
@@ -84,7 +95,6 @@ export const text = {
     share: 'Share with the group',
     noPhones: (count: number) => (count === 1 ? '1 flat has no phone number' : `${count} flats have no phone number`),
     addPhones: 'Add phone numbers',
-    dueBy: (day: string) => `Due by ${day}`,
     remind: (count: number) => (count === 1 ? 'Remind 1 flat' : `Remind ${count} flats`),
   },
   plan: {
@@ -125,6 +135,12 @@ export const text = {
     paidSoFar: (amount: string) => `${amount} paid`,
     oldDues: (amount: string) => `includes ${amount} old dues`,
     advance: (amount: string) => `${amount} paid in advance`,
+    advanceShort: (amount: string) => `${amount} advance`,
+    filters: { all: 'All', partPaid: 'Part paid', oldDues: 'Old dues' },
+    oldDuesShort: (amount: string) => `${amount} old dues`,
+    paidOn: (day: string) => `Paid ${day}`,
+    record: 'Record',
+    receipt: 'Receipt',
   },
   flats: {
     title: (count: number) => (count === 1 ? '1 flat' : `${count} flats`),
@@ -309,6 +325,7 @@ export const text = {
     monthly: (amount: string) => `${amount} every month`,
     payments: 'Payments',
     noPayments: 'No payments yet',
+    showAll: (count: number) => `Show all ${count} payments`,
   },
   editFlat: {
     add: 'Add a flat',

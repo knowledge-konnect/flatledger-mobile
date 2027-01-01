@@ -34,9 +34,11 @@ export const radius = { s: 8, m: 14, l: 20 };
 
 // A white box on the page
 export const box = {
+  borderWidth: 1,
+  borderColor: colors.border,
   borderRadius: radius.l,
   backgroundColor: colors.card,
-  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.06)',
+  boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)',
 };
 
 export const fonts = {

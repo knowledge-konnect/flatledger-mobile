@@ -3,7 +3,7 @@ import { canEdit } from '@/api/client';
 import type { Home } from '@/api/home';
 import { Button } from '@/components/Button';
 import { Text } from '@/components/Text';
-import { addDays, today } from '@/dates';
+import { addDays, dueDate, today } from '@/dates';
 import { text } from '@/en';
 import { monthName } from '@/format';
 import { AddressBookIcon, type Icon, ShareNetworkIcon, WhatsappLogoIcon } from '@/icons';
@@ -19,7 +19,7 @@ function nextTask({ billed, paid, month, dueDay, withoutPhone }: Home): Task {
   if (!billed && !unpaid && !phonesMissing) return { note: words.noBills(monthName(addDays(`${month}-01`, 0, 1))) };
   if (billed && !unpaid) return { button: words.share, icon: ShareNetworkIcon, href: `/share?month=${month}` };
   if (phonesMissing && canEdit()) return { note: words.noPhones(withoutPhone.length), button: words.addPhones, icon: AddressBookIcon, href: `/flat/edit?id=${withoutPhone[0]}&fill=yes` };
-  if (today() <= `${month}-${String(dueDay).padStart(2, '0')}`) return { note: words.dueBy(`${dueDay} ${monthName(month)}`) };
+  if (today() <= dueDate(month, dueDay)) return {}; // the due pill says the rest
   return { button: words.remind(unpaid), icon: WhatsappLogoIcon, href: '/remind' };
 }
 

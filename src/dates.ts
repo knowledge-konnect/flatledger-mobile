@@ -9,6 +9,8 @@ export const dayOf = (time: string) => toText(new Date(time));
 
 export const daysUntil = (day: string) => Math.round((Date.parse(day) - Date.parse(today())) / 86_400_000);
 
+export const dueDate = (month: string, dueDay: number) => `${month}-${two(dueDay)}`;
+
 // The first day of a month
 export const isFirst = (day: string) => day.endsWith('-01');
 

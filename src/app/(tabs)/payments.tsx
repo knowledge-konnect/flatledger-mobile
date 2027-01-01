@@ -6,26 +6,32 @@ import { canEdit } from '@/api/client';
 import { getMaintenance, type MonthFlat } from '@/api/maintenance';
 import { Button } from '@/components/Button';
 import { Empty } from '@/components/Empty';
+import { FilterPills } from '@/components/FilterPills';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { matches, SearchBox } from '@/components/SearchBox';
+import { Pill } from '@/components/Pill';
 import { pullDown } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { rupees, shortDay } from '@/format';
-import { CaretRightIcon, CheckCircleIcon, ShareNetworkIcon } from '@/icons';
+import { CaretRightIcon, ShareNetworkIcon } from '@/icons';
 import { box, colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 
 const words = text.payments;
 
 type List = 'toPay' | 'paid';
+type Filter = keyof typeof words.filters;
+
+const fits = (flat: MonthFlat, filter: Filter) => filter === 'all' || (filter === 'partPaid' ? flat.state === 'partPaid' : flat.oldDues > 0);
 
 export default function Payments() {
   const { show } = useLocalSearchParams<{ show?: List }>();
   const [month, setMonth] = useState<string>(); // this month when empty
   const [search, setSearch] = useState('');
+  const [chosen, setChosen] = useState<Filter>('all');
   const { data, failed, load, pull } = useLoad(useCallback(() => getMaintenance(month), [month]), month ? undefined : 'payments');
   if (!data || failed) return <Loading failed={failed} retry={load} />;
   const lists = {
@@ -37,6 +43,9 @@ export default function Payments() {
     paid: lists.paid.reduce((sum, flat) => sum + flat.paid, 0),
   };
   const open = show ?? (lists.toPay.length ? 'toPay' : 'paid');
+  // Only for flats that still have to pay, and only the ones that find something
+  const filters = (['all', 'partPaid', 'oldDues'] as const).map((value) => ({ value, count: lists.toPay.filter((flat) => fits(flat, value)).length })).filter(({ count }) => count);
+  const filter = open === 'toPay' && filters.some(({ value }) => value === chosen) ? chosen : 'all';
 
   return (
     <SafeAreaView edges={['top']} style={styles.page}>
@@ -60,9 +69,10 @@ export default function Payments() {
           })}
         </View>
         {data.flats.length > 12 && <SearchBox value={search} onChange={setSearch} />}
+        {open === 'toPay' && filters.length > 1 && <FilterPills options={filters.map(({ value, count }) => ({ value, title: `${words.filters[value]} ${count}` }))} value={filter} onChange={setChosen} />}
       </View>
       <FlatList
-        data={lists[open].filter((flat) => matches(search, flat.number, flat.owner))}
+        data={lists[open].filter((flat) => fits(flat, filter) && matches(search, flat.number, flat.owner))}
         keyExtractor={(flat) => flat.id}
         keyboardShouldPersistTaps="handled"
         refreshControl={pullDown(pull)}
@@ -76,6 +86,7 @@ export default function Payments() {
           )
         }
         style={styles.list}
+        contentContainerStyle={{ paddingBottom: space.xl }}
         renderItem={({ item }) => <Row flat={item} />}
       />
     </SafeAreaView>
@@ -85,7 +96,7 @@ export default function Payments() {
 function Row({ flat }: { flat: MonthFlat }) {
   const { id, number, owner, state, paid, oldDues, toPay, advance, paidOn, receipt } = flat;
   const done = state === 'paid';
-  const note = [state === 'partPaid' && words.paidSoFar(rupees(paid)), oldDues > 0 && words.oldDues(rupees(oldDues)), advance > 0 && words.advance(rupees(advance))].filter(Boolean).join(', ');
+  const action = done ? receipt && words.receipt : canEdit() && words.record;
   const open = () => router.push(done && receipt ? `/receipt/${receipt}` : canEdit() && !done ? `/pay/${id}` : `/flat/${id}`);
   return (
     <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.mint }]}>
@@ -94,25 +105,32 @@ function Row({ flat }: { flat: MonthFlat }) {
           {number}
         </Text>
       </View>
-      <View style={{ flex: 1 }}>
-        <Text>{owner || words.noName}</Text>
-        {note !== '' && (
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text numberOfLines={1} color={owner ? colors.text : colors.muted}>
+          {owner || words.noName}
+        </Text>
+        {done && paidOn && (
           <Text size="small" color={colors.muted}>
-            {note}
+            {words.paidOn(shortDay(paidOn))}
           </Text>
         )}
+        <View style={styles.pills}>
+          {state === 'partPaid' && <Pill tone="partPaid" title={words.paidSoFar(rupees(paid))} />}
+          {oldDues > 0 && <Pill tone="due" title={words.oldDuesShort(rupees(oldDues))} />}
+          {advance > 0 && <Pill tone="paid" title={words.advanceShort(rupees(advance))} />}
+        </View>
       </View>
-      {done ? (
-        <>
-          <Text color={colors.green}>{paidOn && shortDay(paidOn)}</Text>
-          <CheckCircleIcon size={24} color={colors.green} weight="fill" />
-        </>
-      ) : (
-        <>
-          <Text size="strong">{rupees(toPay)}</Text>
-          <CaretRightIcon size={18} color={colors.muted} />
-        </>
-      )}
+      <View style={{ alignItems: 'flex-end' }}>
+        <Text size="strong">{rupees(done ? paid : toPay)}</Text>
+        {action && (
+          <View style={styles.action}>
+            <Text size="small" color={colors.green}>
+              {action}
+            </Text>
+            <CaretRightIcon size={14} color={colors.green} />
+          </View>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -121,10 +139,12 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   top: { gap: space.m, paddingHorizontal: space.l, paddingBottom: space.m },
   tabs: { flexDirection: 'row', gap: space.s },
-  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card, boxShadow: box.boxShadow },
-  tabOn: { backgroundColor: colors.deepGreen },
+  tab: { flex: 1, minHeight: 68, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: space.s, borderRadius: radius.m, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, boxShadow: box.boxShadow },
+  tabOn: { borderColor: colors.deepGreen, backgroundColor: colors.deepGreen },
   list: { backgroundColor: colors.card, borderTopWidth: 1, borderColor: colors.border },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingVertical: space.s, borderBottomWidth: 1, borderColor: colors.border },
   number: { minWidth: 52, maxWidth: 96, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.s, borderRadius: radius.s, backgroundColor: colors.mint },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   empty: { padding: space.xl, textAlign: 'center' },
 });

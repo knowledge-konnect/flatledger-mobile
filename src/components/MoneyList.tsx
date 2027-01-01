@@ -11,14 +11,14 @@ export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: st
   return (
     <View style={styles.list}>
       {items.map(({ id, title, note, amount, icon: Icon, sign }, i) => (
-        <Pressable key={id} accessibilityRole={onPress && 'button'} disabled={!onPress} onPress={() => onPress?.(id)} style={[styles.row, i > 0 && styles.line]}>
+        <Pressable key={id} accessibilityRole={onPress && 'button'} disabled={!onPress} onPress={() => onPress?.(id)} style={({ pressed }) => [styles.row, i > 0 && styles.line, pressed && { backgroundColor: colors.mint }]}>
           {Icon && (
             <View style={styles.icon}>
               <Icon size={24} color={colors.green} />
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text size="strong">{title}</Text>
+            <Text size="strong" numberOfLines={2}>{title}</Text>
             <Text size="small" color={colors.muted} numberOfLines={2}>
               {note}
             </Text>
@@ -34,7 +34,7 @@ export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: st
 }
 
 const styles = StyleSheet.create({
-  list: box,
+  list: { ...box, overflow: 'hidden' },
   row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: space.s, paddingHorizontal: 16, paddingVertical: space.s },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: space.xs, borderRadius: 22, backgroundColor: colors.mint },
   line: { borderTopWidth: 1, borderColor: colors.border },

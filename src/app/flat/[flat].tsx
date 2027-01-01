@@ -13,7 +13,7 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { fullDay, rupees } from '@/format';
-import { CaretRightIcon, PencilSimpleIcon, PhoneIcon } from '@/icons';
+import { CaretRightIcon, PencilSimpleIcon, PhoneIcon, ScrollIcon } from '@/icons';
 import { colors } from '@/theme';
 import { useLoad } from '@/useLoad';
 
@@ -79,6 +79,7 @@ export default function FlatScreen() {
           </Pressable>
         ))}
         {!all && payments.length > latest && <Button title={words.showAll(payments.length)} kind="small" onPress={() => setAll(true)} />}
+        <Button title={words.statement} icon={ScrollIcon} kind="small" onPress={() => router.push(`/statement/${id}`)} />
       </Card>
     </Screen>
   );

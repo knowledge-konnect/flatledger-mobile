@@ -5,13 +5,13 @@ import { rupees } from '@/format';
 import { CaretRightIcon, type Icon } from '@/icons';
 import { box, colors, space } from '@/theme';
 
-type Item = { id: string; title: string; note: string; amount: number; icon?: Icon; sign?: '+' | '−' };
+type Item = { id: string; title: string; note: string; amount: number; icon?: Icon; sign?: '+' | '−'; green?: boolean; after?: string }; // after: what is left after this entry
 
 export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: string) => void }) {
   if (!items.length) return null;
   return (
     <View style={styles.list}>
-      {items.map(({ id, title, note, amount, icon, sign }, i) => (
+      {items.map(({ id, title, note, amount, icon, sign, green = sign === '+', after }, i) => (
         <Pressable key={id} accessibilityRole={onPress && 'button'} disabled={!onPress} onPress={() => onPress?.(id)} style={({ pressed }) => [styles.row, i > 0 && styles.line, pressed && { backgroundColor: colors.mint }]}>
           {icon && <IconBadge icon={icon} />}
           <View style={{ flex: 1 }}>
@@ -20,9 +20,16 @@ export function MoneyList({ items, onPress }: { items: Item[]; onPress?: (id: st
               {note}
             </Text>
           </View>
-          <Text size="strong" color={sign === '+' ? colors.green : colors.text}>
-            {[sign, rupees(amount)].filter(Boolean).join(' ')}
-          </Text>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text size="strong" color={green ? colors.green : colors.text}>
+              {[sign, rupees(amount)].filter(Boolean).join(' ')}
+            </Text>
+            {after && (
+              <Text size="small" maxFontSizeMultiplier={1.1} color={colors.muted}>
+                {after}
+              </Text>
+            )}
+          </View>
           {onPress && <CaretRightIcon size={18} color={colors.muted} />}
         </Pressable>
       ))}

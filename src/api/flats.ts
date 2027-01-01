@@ -15,6 +15,7 @@ export type Flat = {
 
 export type FlatDetails = {
   flat: Flat;
+  society: string;
   month: string;
   toPay: number; // old dues included
   oldDues: number;
@@ -72,6 +73,7 @@ export async function getFlat(id: string): Promise<FlatDetails> {
   }
   return {
     flat: toFlat(flat),
+    society: month.society,
     month: month.month,
     toPay: now?.toPay ?? 0,
     oldDues: now?.oldDues ?? 0,

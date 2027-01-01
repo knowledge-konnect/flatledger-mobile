@@ -3,6 +3,9 @@ import { text } from '@/en';
 
 export const rupees = (amount: number) => '₹' + amount.toLocaleString('en-IN');
 
+// UPI, cash
+export const paidBy = (method: string) => (method === method.toUpperCase() ? method : method.toLowerCase());
+
 export const monthName = (date: string) => text.months[Number(date.slice(5, 7)) - 1];
 
 // These take API dates: 2027-01 or 2027-01-05

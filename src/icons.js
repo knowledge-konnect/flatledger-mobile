@@ -5,6 +5,7 @@ export { ArrowCounterClockwiseIcon } from 'phosphor-react-native/src/icons/Arrow
 export { ArrowLeftIcon } from 'phosphor-react-native/src/icons/ArrowLeft';
 export { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 export { BankIcon } from 'phosphor-react-native/src/icons/Bank';
+export { BookOpenIcon } from 'phosphor-react-native/src/icons/BookOpen';
 export { BroomIcon } from 'phosphor-react-native/src/icons/Broom';
 export { BuildingsIcon } from 'phosphor-react-native/src/icons/Buildings';
 export { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
@@ -23,6 +24,7 @@ export { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
 export { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 export { FileXlsIcon } from 'phosphor-react-native/src/icons/FileXls';
 export { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
+export { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
 export { HandCoinsIcon } from 'phosphor-react-native/src/icons/HandCoins';
 export { HouseIcon } from 'phosphor-react-native/src/icons/House';
 export { InfoIcon } from 'phosphor-react-native/src/icons/Info';

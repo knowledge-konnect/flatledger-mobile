@@ -9,7 +9,7 @@ import { Text } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { fullDay } from '@/format';
-import { BankIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from '@/icons';
+import { BankIcon, BookOpenIcon, BuildingsIcon, CalendarIcon, CaretRightIcon, CrownSimpleIcon, FileTextIcon, FlagIcon, type Icon, LockIcon, MapPinIcon, QuestionIcon, ScrollIcon, SignOutIcon, TranslateIcon, UserIcon, UsersThreeIcon } from '@/icons';
 import { openApp } from '@/openApp';
 import { box, colors, space } from '@/theme';
 import { showToast } from '@/toast';
@@ -23,11 +23,13 @@ type Link = { title: string; note?: string; icon: Icon; href?: Href; web?: strin
 const society: Link[] = [
   { ...words.flats, icon: BuildingsIcon, href: '/flats' },
   { ...words.report, icon: FileTextIcon, href: '/report' },
+  { ...words.cashBook, icon: BookOpenIcon, href: '/cash-book' },
   { ...words.income, icon: BankIcon, href: '/income' },
 ];
 
 const settings: Link[] = [
   { ...words.bill, icon: CalendarIcon, href: '/bill', forAdmin: true },
+  { ...words.start, icon: FlagIcon, href: '/starting-balance' },
   { ...words.society, icon: MapPinIcon, href: '/society-details', forAdmin: true },
   { ...words.committee, icon: UsersThreeIcon, href: '/committee', forAdmin: true },
   { ...words.account, icon: UserIcon, href: '/account' },

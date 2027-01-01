@@ -14,15 +14,13 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { text } from '@/en';
-import { day, monthYear, rupees } from '@/format';
+import { day, monthYear, paidBy, rupees } from '@/format';
 import { XIcon } from '@/icons';
 import { colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 import { useSave } from '@/useSave';
 
 const words = text.receipt;
-
-const paidBy = (method: string) => (method === method.toUpperCase() ? method : method.toLowerCase()); // UPI, cash
 
 function message({ kind, society, flat, amount, date, method, stillToPay }: Receipt, name: string) {
   return words.message({ reason: kind === 'maintenance' ? '' : text.kinds[kind].toLowerCase(), society, name, flat: flat?.number ?? '', amount: rupees(amount), date: day(date), method: paidBy(method), left: stillToPay && kind === 'maintenance' ? rupees(stillToPay) : '' });

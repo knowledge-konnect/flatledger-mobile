@@ -31,6 +31,7 @@ export { HouseIcon } from 'phosphor-react-native/src/icons/House';
 export { InfoIcon } from 'phosphor-react-native/src/icons/Info';
 export { LightningIcon } from 'phosphor-react-native/src/icons/Lightning';
 export { ListIcon } from 'phosphor-react-native/src/icons/List';
+export { ListChecksIcon } from 'phosphor-react-native/src/icons/ListChecks';
 export { LockIcon } from 'phosphor-react-native/src/icons/Lock';
 export { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 export { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';

@@ -56,7 +56,7 @@ export default function EditExpense() {
         <View style={{ gap: space.s }}>
           <Text size="strong">{words.again}</Text>
           <SideRow>
-            {again.map((one) => (
+            {again.slice(0, 3).map((one) => (
               <Button key={one.id} title={`${(one.note || one.vendor || nameOf(one.type)).slice(0, 30)}, ${rupees(one.amount)}`} icon={typeIcon(one.type)} kind="small" onPress={() => change({ type: one.type, vendor: one.vendor, note: one.note, amount: one.amount })} />
             ))}
           </SideRow>

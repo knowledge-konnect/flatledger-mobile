@@ -31,6 +31,7 @@ export {
   InfoIcon,
   LightningIcon,
   ListIcon,
+  ListChecksIcon,
   LockIcon,
   MagnifyingGlassIcon,
   MapPinIcon,

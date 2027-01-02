@@ -15,7 +15,7 @@ import { today } from '@/dates';
 import { text } from '@/en';
 import { useDraft } from '@/useDraft';
 import { useLoad } from '@/useLoad';
-import { useSavePayment } from '@/useSavePayment';
+import { openReceipt, useSavePayment } from '@/useSavePayment';
 
 const words = text.newIncome;
 const types = incomeTypes.map((value) => ({ value, title: text.kinds[value] }));
@@ -29,7 +29,7 @@ export default function NewIncome() {
     const receipt = await saveIncome({ amount, type: type!, flat, method, date }, key, allowDuplicate);
     forget();
     return receipt;
-  });
+  }, openReceipt());
   if (!data || failed) return <Loading failed={failed} retry={load} />;
 
   const [flats, methods] = data;

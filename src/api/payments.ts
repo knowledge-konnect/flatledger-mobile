@@ -43,6 +43,20 @@ export async function postPayment(payment: ApiNewPayment, key: string, allowDupl
 export const savePayment = ({ flat, amount, date, method }: NewPayment, key: string, allowDuplicate: boolean) =>
   postPayment({ flatPublicId: flat, amount, paymentDate: date, paymentModeCode: method }, key, allowDuplicate);
 
+export type NewPayments = { flats: { id: string; amount: number }[]; date: string; method: string };
+export type ManySaved = Record<string, { receipt: string; amount: number; left: number }>; // by flat
+
+// Saves all of them or none
+export async function savePayments({ flats, date, method }: NewPayments, key: string, allowDuplicate: boolean): Promise<ManySaved> {
+  const saved = await api<{ flatPublicId: string; receiptId: string; amount: number; outstandingAfterPayment?: number }[]>('/maintenance-payments/many', {
+    method: 'POST',
+    body: { paymentDate: `${date}T00:00:00Z`, paymentModeCode: method, flats: flats.map(({ id, amount }) => ({ flatPublicId: id, amount })), allowDuplicate },
+    headers: { 'Idempotency-Key': key },
+    patient: true,
+  });
+  return Object.fromEntries(saved.map((one) => [one.flatPublicId, { receipt: one.receiptId, amount: one.amount, left: Math.max(0, one.outstandingAfterPayment ?? 0) }]));
+}
+
 type ApiReceipt = {
   receiptId: string;
   category?: string;
@@ -90,3 +104,4 @@ export async function getReceipt(id: string): Promise<Receipt> {
 
 // The flat owes the money again
 export const undoPayment = (id: string) => api<void>(`/maintenance-payments/${id}`, { method: 'DELETE' });
+export const undoPayments = (receiptIds: string[]) => api<void>('/maintenance-payments/many/undo', { method: 'POST', body: { receiptIds } });

@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { canEdit } from '@/api/client';
-import { getExpenses, getExpenseTypes, getSpentBefore, totalByType } from '@/api/expenses';
+import { getExpenses, getExpenseTypes, getSpentBefore, notAddedYet, totalByType } from '@/api/expenses';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Empty } from '@/components/Empty';
+import { LinkRow } from '@/components/LinkRow';
 import { Loading } from '@/components/Loading';
 import { MoneyList } from '@/components/MoneyList';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
@@ -16,7 +17,7 @@ import { TopBar } from '@/components/TopBar';
 import { typeIcon } from '@/components/typeIcon';
 import { text } from '@/en';
 import { day, monthName, rupees } from '@/format';
-import { PlusIcon } from '@/icons';
+import { ArrowCounterClockwiseIcon, PlusIcon } from '@/icons';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 import { useMonth } from '@/useMonth';
@@ -25,11 +26,12 @@ const words = text.expenses;
 
 export default function Expenses() {
   const [month, setMonth] = useMonth();
-  const { data, failed, load, pull } = useLoad(useCallback(() => Promise.all([getExpenses(month), getExpenseTypes(), getSpentBefore(month)]), [month]), month ? undefined : 'expenses');
+  const { data, failed, load, pull } = useLoad(useCallback(() => Promise.all([getExpenses(month), getExpenseTypes(), getSpentBefore(month)]), [month]), month ? undefined : 'expenses2'); // another name when the page needs other data than the saved one has
   if (!data || failed) return <Loading shape="list" failed={failed} retry={load} />;
   const [spent, types, before] = data;
   const days = [...new Set(spent.expenses.map(({ date }) => date))];
   const spentOn = totalByType(spent.expenses, types);
+  const again = canEdit() && !spent.later && before ? notAddedYet(before.expenses, spent.expenses) : [];
   return (
     <Screen
       inTabs
@@ -59,6 +61,7 @@ export default function Expenses() {
           {canEdit() && <Button title={words.addFirst} icon={PlusIcon} onPress={() => router.push('/expense/edit')} />}
         </Empty>
       )}
+      {again.length > 0 && <LinkRow title={text.sameExpenses.title} note={text.sameExpenses.count(again.length)} icon={ArrowCounterClockwiseIcon} href="/expense/again" />}
       {spentOn.length > 1 && (
         <Card>
           <Text size="strong" accessibilityRole="header">

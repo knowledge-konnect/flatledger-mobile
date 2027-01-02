@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Empty } from '@/components/Empty';
 import { FilterPills } from '@/components/FilterPills';
 import { FlatNumber } from '@/components/FlatNumber';
+import { LinkRow } from '@/components/LinkRow';
 import { Loading } from '@/components/Loading';
 import { MonthSwitcher } from '@/components/MonthSwitcher';
 import { matches, SearchBox } from '@/components/SearchBox';
@@ -18,7 +19,7 @@ import { TopBar } from '@/components/TopBar';
 import { text } from '@/en';
 import { flatPath } from '@/flatPath';
 import { rupees, shortDay } from '@/format';
-import { CaretRightIcon, ShareNetworkIcon } from '@/icons';
+import { CaretRightIcon, ListChecksIcon, ShareNetworkIcon } from '@/icons';
 import { box, colors, radius, space } from '@/theme';
 import { useLoad } from '@/useLoad';
 import { useMonth } from '@/useMonth';
@@ -73,6 +74,7 @@ export default function Payments() {
         </View>
         {data.flats.length > 12 && <SearchBox value={search} onChange={setSearch} />}
         {open === 'toPay' && filters.length > 1 && <FilterPills options={filters.map(({ value, count }) => ({ value, title: `${words.filters[value]} ${count}` }))} value={filter} onChange={setChosen} />}
+        {open === 'toPay' && lists.toPay.length > 1 && !search && canEdit() && <LinkRow title={text.payMany.title} icon={ListChecksIcon} href={`/pay/many?month=${data.month}`} />}
       </View>
       <FlatList
         data={lists[open].filter((flat) => fits(flat, filter) && matches(search, flat.number, flat.owner))}

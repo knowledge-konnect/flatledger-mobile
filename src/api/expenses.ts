@@ -28,15 +28,17 @@ export async function getExpenseTypes(): Promise<ExpenseType[]> {
   return types;
 }
 
+// Last month's expenses that are not there this month
+export const notAddedYet = (before: Expense[], now: Expense[]) => before.filter((a) => !now.some((b) => a.type === b.type && a.vendor === b.vendor && a.note === b.note));
+
 // For a new expense: the types used most come first and Other comes last, and last month's expenses
 // that are not added this month yet
 export async function getNewExpense() {
   const [types, now, before] = await Promise.all([getExpenseTypes(), getExpenses(), getExpenses(addDays(`${today().slice(0, 7)}-01`, 0, -1).slice(0, 7))]);
   const used = (code: string) => [...now.expenses, ...before.expenses].filter((one) => one.type === code).length - (/^other/.test(code) ? 1000 : 0);
-  const same = (a: Expense) => (b: Expense) => a.type === b.type && a.vendor === b.vendor && a.note === b.note;
   return {
     types: [...types].sort((a, b) => used(b.code) - used(a.code)),
-    again: before.expenses.filter((one) => !now.expenses.some(same(one))).slice(0, 3),
+    again: notAddedYet(before.expenses, now.expenses),
   };
 }
 
@@ -67,12 +69,18 @@ export async function getExpenses(asked?: string, society = getSociety()): Promi
 // What was spent in the month before, to compare. Empty for the first month of the society.
 export async function getSpentBefore(asked?: string) {
   const { earlier } = monthsAround(asked, (await getSociety()).firstDay);
-  return earlier ? { month: earlier, total: (await getExpenses(earlier)).total } : undefined;
+  return earlier ? getExpenses(earlier) : undefined;
 }
 
+const toApi = ({ type, vendor, note, date, amount }: Expense) => ({ date, categoryCode: type, vendor, description: note, amount });
+
+// Saves all of them or none
+export const saveExpenses = (expenses: Expense[]) => api<void>('/expenses/many', { method: 'POST', body: { expenses: expenses.map(toApi) } });
+
 // Without an id it is a new expense
-export function saveExpense({ id, type, vendor, note, date, amount }: Expense) {
-  const body = { date, categoryCode: type, vendor, description: note, amount };
+export function saveExpense(expense: Expense) {
+  const { id } = expense;
+  const body = toApi(expense);
   return id ? api<void>(`/expenses/${id}`, { method: 'PUT', body }) : api<void>('/expenses', { method: 'POST', body });
 }
 

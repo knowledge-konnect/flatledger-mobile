@@ -18,7 +18,7 @@ import { text } from '@/en';
 import { monthName, rupees } from '@/format';
 import { colors, space } from '@/theme';
 import { useLoad } from '@/useLoad';
-import { useSavePayment } from '@/useSavePayment';
+import { openReceipt, useSavePayment } from '@/useSavePayment';
 
 const words = text.pay;
 
@@ -44,7 +44,7 @@ export default function Pay() {
   const amount = typed === undefined ? suggested || null : typed;
   const method = chosen ?? data?.[1][0]?.code ?? '';
   const [extra, setExtra] = useState(''); // asks before an advance is saved
-  const { saving, send, question, clear } = useSavePayment((key, allowDuplicate) => savePayment({ flat: id, amount: amount ?? 0, date, method }, key, allowDuplicate), asked);
+  const { saving, send, question, clear } = useSavePayment((key, allowDuplicate) => savePayment({ flat: id, amount: amount ?? 0, date, method }, key, allowDuplicate), openReceipt(asked));
   if (!data || failed) return <Loading failed={failed} retry={load} />;
 
   const [{ flat, toPay, unpaid }, methods] = data;
